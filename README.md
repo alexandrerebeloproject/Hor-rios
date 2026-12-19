@@ -15,6 +15,17 @@ Aplicação web gratuita (um único ficheiro, `index.html`, sem dependências ne
   - **tipologias de horário** (Rotativo 35h, Rotativo 40h, Rotativo sem noites, Fixo de manhã… editáveis): horas semanais, faz noites, faz fins de semana, turnos permitidos;
   - turnos, ausências (que descontam ou não horas), postos e regras gerais (descanso mínimo, bloco máximo, dias seguidos).
 
+## Gerar proposta
+
+O botão **Gerar proposta…** (no mapa mensal) preenche o mês automaticamente:
+
+1. cobre primeiro as noites e depois as manhãs e as tardes de cada dia, até aos mínimos das **necessidades do serviço**, incluindo os postos exigidos (ex.: responsável de turno);
+2. opcionalmente, **completa as horas devidas** de cada colaborador, reforçando os dias e períodos com menos pessoas;
+3. respeita a ficha de cada um (tipologia, turnos permitidos, sem noites, sem fins de semana, folgas fixas, máximo de noites, postos), as ausências, o descanso mínimo, o bloco máximo, os dias seguidos e, se escolhido, um dia livre depois de cada noite;
+4. equilibra horas, noites e fins de semana entre a equipa.
+
+Escolhe-se o turno de manhã, de tarde e o par da noite (ex.: S na véspera + N4), se mantém o que já está marcado e quem entra. No fim mostra o que ficou por cobrir. Cada geração é diferente; “Desfazer” volta atrás.
+
 ## Alertas
 
 Turnos sobrepostos, descanso abaixo do mínimo, bloco contínuo acima do máximo, dias seguidos a mais, noite sem continuação, turno em dia de ausência, noites ou fins de semana em quem não os faz, folga fixa trabalhada, turno fora da tipologia, posto não habilitado, excesso de noites, e cobertura do serviço abaixo do mínimo.
