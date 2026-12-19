@@ -1,18 +1,26 @@
 # Horários de enfermagem
 
-Aplicação web (um único ficheiro, `index.html`, sem dependências) para elaborar o horário mensal de uma equipa de enfermagem, com os modelos de turnos do ficheiro `Modelo_turnos.odt`.
+Aplicação web gratuita (um único ficheiro, `index.html`, sem dependências nem servidor) para gerir os horários de uma equipa de enfermagem, com os modelos de turnos do ficheiro `Modelo_turnos.odt`.
 
-## Como usar
+## Áreas da aplicação
 
-Abra `index.html` no navegador.
+- **Mapa mensal**: escolha um turno (Nc, N4, M2 … S8) ou uma ausência (férias, folga, formação…) na paleta e clique ou arraste na grelha colaboradores × dias. Pode atribuir um posto (Responsável de turno, Arritmologia, Recobro arritmologia). Clique direito abre a célula; clique no nome abre a ficha do colaborador. Mostra horas feitas, horas devidas, saldo e noites, e a cobertura às 11h, 18h e 04h.
+- **Por colaborador**: lista dia / turno / posto(s), como no modelo, com a tipologia e as condições de cada um.
+- **Equipa**: todos os colaboradores, com a **ficha** de cada um:
+  - nº, nome, categoria, **tipologia de horário**, horas semanais, redução diária (amamentação, estatutos), horas do mês fixas;
+  - **condições**: não faz noites, não trabalha ao fim de semana/feriado, folgas fixas, máximo de noites, turnos permitidos, postos em que pode trabalhar, observações.
+- **Serviço e regras**:
+  - nome e **nuances do serviço** (notas que aparecem por cima do mapa);
+  - **necessidades do serviço**: mínimo de enfermeiros por período (manhã/tarde/noite), por posto e por tipo de dia (todos, dias úteis, fins de semana e feriados);
+  - **tipologias de horário** (Rotativo 35h, Rotativo 40h, Rotativo sem noites, Fixo de manhã… editáveis): horas semanais, faz noites, faz fins de semana, turnos permitidos;
+  - turnos, ausências (que descontam ou não horas), postos e regras gerais (descanso mínimo, bloco máximo, dias seguidos).
 
-- **Mapa mensal**: escolha um turno na paleta (Nc, N4, M2 … S8) e clique numa célula para o marcar ou desmarcar; arraste para pintar vários dias. Escolha o **posto** a atribuir (Responsável de turno, Arritmologia, Recobro arritmologia). Clique direito, ou a ferramenta **Editar**, abre a célula para mudar turno e posto. A **Borracha** limpa o dia.
-- Ao marcar um turno que acaba às 24:00 (S, S2, S8, M50), o turno de continuação (N4 por omissão) é marcado no dia seguinte.
-- Totais por colaborador (horas, noites, diferença face às horas/mês definidas) e cobertura por dia às 11:00, 18:00 e 04:00, com aviso de período sem responsável de turno.
-- **Alertas**: turnos sobrepostos, descanso abaixo do mínimo, bloco contínuo acima do máximo, demasiados dias seguidos, noites sem continuação, cobertura abaixo do mínimo.
-- **Por colaborador**: lista dia / turno / posto(s), como no modelo.
-- **Configuração**: turnos (código, horas, cor), colaboradores, postos e regras.
-- **Mais**: exportar CSV, cópia de segurança JSON, importar, copiar o mês anterior, limpar o mês, imprimir.
-- Feriados nacionais portugueses e fins de semana aparecem assinalados.
+## Alertas
 
-Os dados ficam guardados no navegador (localStorage). Faça cópias de segurança em JSON. Dezembro de 2026 vem preenchido com os dados do modelo, como exemplo.
+Turnos sobrepostos, descanso abaixo do mínimo, bloco contínuo acima do máximo, dias seguidos a mais, noite sem continuação, turno em dia de ausência, noites ou fins de semana em quem não os faz, folga fixa trabalhada, turno fora da tipologia, posto não habilitado, excesso de noites, e cobertura do serviço abaixo do mínimo.
+
+Horas devidas no mês = dias úteis (sem feriados nem ausências que descontam) × (horas semanais ÷ 5 − redução diária). Os feriados nacionais portugueses são calculados automaticamente.
+
+## Dados
+
+Os dados ficam no navegador (localStorage). Use **Mais → Cópia de segurança (JSON)** para guardar e **Importar** para restaurar ou passar para outro computador. **Exportar mês (CSV)** abre no Excel/LibreOffice. Dezembro de 2026 vem preenchido com os dados do modelo, como exemplo.
