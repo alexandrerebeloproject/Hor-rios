@@ -147,6 +147,7 @@ legend{font-weight:600;font-size:14px;padding:0 4px}
   </div>
   <span class="grow"></span>
   <span class="status" id="status"></span>
+  <button id="inst" hidden>Instalar no computador</button>
   <button id="undo" title="Desfazer (Ctrl+Z)">Desfazer</button>
   <button id="save" class="pri">Guardar</button>
   <div class="menu" id="mmenu">
@@ -873,7 +874,7 @@ $('mmenu').addEventListener('click',async e=>{
  if(a==='csv')mostrarExport('Exportar mês (CSV)','Separador ponto e vírgula, abre no Excel ou LibreOffice.',csv(),`horario-${ui.mes}.csv`,'text/csv');
  else if(a==='json')mostrarExport('Cópia de segurança','Contém equipa, fichas, tipologias, turnos, ausências, postos, necessidades, regras e todos os meses.',JSON.stringify(S,null,1),`horarios-enfermagem-${ui.mes}.json`,'application/json');
  else if(a==='imp')$('file').click();
- else if(a==='print'){try{window.print()}catch(err){}setTimeout(()=>toast('Se a janela de impressão não abrir, abra a aplicação num separador próprio.'),600)}
+ else if(a==='print'){if(desk?.window?.print)desk.window.print().catch(()=>toast('Não foi possível imprimir agora; tente de novo.'));else{try{window.print()}catch(err){}setTimeout(()=>toast('Se a janela de impressão não abrir, abra a aplicação num separador próprio ou instale-a no computador.'),600)}}
  else if(a==='clear'){if(await confirmar('Limpar mês','Remover todos os turnos e ausências de '+$('mlabel').textContent+'?'))change(()=>{S.meses[ui.mes]={}})}
  else if(a==='copyprev'){const p=addMes(ui.mes,-1);if(!S.meses[p]||!Object.keys(S.meses[p]).length){toast('O mês anterior está vazio');return}
   if(await confirmar('Copiar mês anterior','Substituir '+$('mlabel').textContent+' pelos turnos do mês anterior (mesmos dias do mês)?'))change(()=>{const n=ndias(),src=S.meses[p],o={};for(const c in src){o[c]={};for(const d in src[c])if(+d<=n)o[c][d]=src[c][d].map(x=>x.slice())}S.meses[ui.mes]=o})}
@@ -887,7 +888,29 @@ $('file').onchange=async e=>{
 addEventListener('beforeunload',e=>{if(dirty&&art)e.preventDefault()});
 
 render();
-(async()=>{try{const c=window.claude;if(!c?.use)return;const[a,d]=await Promise.all([c.use('artifact').catch(()=>null),c.use('downloads').catch(()=>null)]);art=a;dls=d;status()}catch(e){}})();
+/* ---------- instalar no computador ---------- */
+let desk=null;
+function icone(){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ const rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+ rr(0,0,256,256,56,'#ffffff');rr(0,0,256,76,[56,56,0,0],'#e8251a');
+ rr(64,18,18,40,9,'#121416');rr(174,18,18,40,9,'#121416');
+ ['#f6d55c','#f39a62','#3442b8','#3442b8','#f6d55c','#f39a62','#f39a62','#e3e8ec','#f6d55c'].forEach((f,i)=>rr(28+(i%3)*72,94+Math.floor(i/3)*52,56,40,8,f));
+ return c.toDataURL('image/png');
+}
+async function oferecerInstalar(){
+ const b=$('inst');if(!desk?.install){b.hidden=true;return}
+ if(desk.app?.dock){b.hidden=true;desk.app.dock.setIcon(icone()).catch(()=>{});return}
+ const s=await desk.install.state().catch(()=>'unavailable'),open=s==='installed'&&desk.install.open;
+ if(s!=='available'&&!open){b.hidden=true;return}
+ b.hidden=false;b.textContent=open?'Abrir a app no computador':'Instalar no computador';
+ b.onclick=async()=>{const r=await desk.install[open?'open':'request']().catch(()=>'failed');
+  if(r==='installed'){toast('A instalar: depois abra “Horários de enfermagem” pelo ícone no computador.');setTimeout(oferecerInstalar,4000)}
+  else if(r==='failed'||r==='unavailable')toast('Não foi possível instalar aqui. Abra esta página na app Claude para computador.')};
+}
+(async()=>{try{const c=window.claude;if(!c?.use)return;
+ c.use('desktop').then(k=>{desk=k;oferecerInstalar()}).catch(()=>{});
+ const[a,d]=await Promise.all([c.use('artifact').catch(()=>null),c.use('downloads').catch(()=>null)]);art=a;dls=d;status()}catch(e){}})();
 }
 </script>
 </body>

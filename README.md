@@ -2,6 +2,13 @@
 
 Aplicação web gratuita (um único ficheiro, `index.html`, sem dependências nem servidor) para gerir os horários de uma equipa de enfermagem, com os modelos de turnos do ficheiro `Modelo_turnos.odt`.
 
+## Abrir pelo ícone no computador
+
+- **Pela app Claude para computador (Windows ou Mac)**: abra o artefacto “Horários de enfermagem” e carregue em **Instalar no computador** (no cabeçalho) ou em *Install as app* no menu do artefacto. Fica com janela e ícone próprios no menu Iniciar / ambiente de trabalho (Windows) ou na pasta Aplicações (Mac).
+- **Sem a app Claude**: guarde este `index.html` numa pasta (ex.: Documentos), clique com o botão direito → *Enviar para* → *Ambiente de trabalho (criar atalho)*. Abre no navegador com duplo clique.
+
+Os dados de cada forma de abrir ficam separados: para passar de uma para a outra use *Mais → Cópia de segurança (JSON)* e *Importar*.
+
 ## Áreas da aplicação
 
 - **Mapa mensal**: escolha um turno (Nc, N4, M2 … S8) ou uma ausência (férias, folga, formação…) na paleta e clique ou arraste na grelha colaboradores × dias. Pode atribuir um posto (Responsável de turno, Arritmologia, Recobro arritmologia). Clique direito abre a célula; clique no nome abre a ficha do colaborador. Mostra horas feitas, horas devidas, saldo e noites, e a cobertura às 11h, 18h e 04h.
