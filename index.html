@@ -542,6 +542,7 @@ function renderMapa(){
   h+='<td colspan="4"></td></tr>';
  }
  h+='</tfoot></table>';
+ if(!S.colabs.length)h='<div style="padding:24px"><h2>Comece pela equipa</h2><p>Adicione os colaboradores em <b>Equipa</b>, ou importe uma cópia de segurança em <b>Mais → Importar cópia de segurança</b>.</p></div>';
  const wrap=$('wrap'),sx=wrap.scrollLeft,sy=wrap.scrollTop;wrap.innerHTML=h;wrap.scrollLeft=sx;wrap.scrollTop=sy;
  const ord={e:0,w:1,i:2},lab={e:'Erro',w:'Aviso',i:'Info'};
  const al=An.al.sort((a,b)=>ord[a[0]]-ord[b[0]]);
