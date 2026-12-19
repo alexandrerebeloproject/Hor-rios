@@ -5,7 +5,8 @@ Aplicação web gratuita (um único ficheiro, `index.html`, sem dependências ne
 ## Abrir pelo ícone no computador
 
 - **Pela app Claude para computador (Windows ou Mac)**: abra o artefacto “Horários de enfermagem” e carregue em **Instalar no computador** (no cabeçalho) ou em *Install as app* no menu do artefacto. Fica com janela e ícone próprios no menu Iniciar / ambiente de trabalho (Windows) ou na pasta Aplicações (Mac).
-- **Sem a app Claude**: guarde este `index.html` numa pasta (ex.: Documentos), clique com o botão direito → *Enviar para* → *Ambiente de trabalho (criar atalho)*. Abre no navegador com duplo clique.
+- **Pelo GitHub Pages**: abra https://alexandrerebeloproject.github.io/Hor-rios/ no Chrome ou Edge e instale-a como aplicação (Chrome: menu ⋮ → *Transmitir, guardar e partilhar* → *Instalar página como app*; Edge: *Aplicações* → *Instalar este site como aplicação*).
+- **Sem internet**: guarde este `index.html` numa pasta, clique com o botão direito → *Enviar para* → *Ambiente de trabalho (criar atalho)*.
 
 Os dados de cada forma de abrir ficam separados: para passar de uma para a outra use *Mais → Cópia de segurança (JSON)* e *Importar*.
 
@@ -41,4 +42,4 @@ Horas devidas no mês = dias úteis (sem feriados nem ausências que descontam) 
 
 ## Dados
 
-Os dados ficam no navegador (localStorage). Use **Mais → Cópia de segurança (JSON)** para guardar e **Importar** para restaurar ou passar para outro computador. **Exportar mês (CSV)** abre no Excel/LibreOffice. Dezembro de 2026 vem preenchido com os dados do modelo, como exemplo.
+Os dados ficam no navegador (localStorage). Use **Mais → Cópia de segurança (JSON)** para guardar e **Importar** para restaurar ou passar para outro computador. **Exportar mês (CSV)** abre no Excel/LibreOffice. A aplicação começa vazia: crie a equipa em **Equipa** ou importe uma cópia de segurança.
