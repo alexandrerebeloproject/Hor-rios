@@ -757,6 +757,9 @@ function gerar(o){
  const T=tmap(),A=amap(),R=S.regras,n=ndias(),info=diaInfo(),inc=new Set(o.cols),res={add:0,falta:[],extra:{}};
  const desc=R.descanso*60,bmax=R.bloco*60;
  if(!o.manter)for(const c of S.colabs)if(inc.has(c.id))for(let d=1;d<=n;d++)setCel(c.id,d,cel(c.id,d).filter(([x])=>A[x]));
+ // noites começadas no último dia do mês anterior: continuar no dia 1
+ {const pv=addMes(ui.mes,-1),[py,pm]=pv.split('-').map(Number),pn=new Date(py,pm,0).getDate();
+  if(T[o.N2])for(const c of S.colabs)if(inc.has(c.id)&&!cel(c.id,1).length&&cel(c.id,pn,pv).some(([x])=>T[x]?.fim==='24:00')){setCel(c.id,1,[[o.N2,'']]);res.add++}}
  const st={};
  for(const c of S.colabs){const bl=blocos(c.id);let mins=0,noites=0,fds=0;for(const x of bl)if(x.a>=0)mins+=x.b-x.a;
   for(let d=1;d<=n;d++){const ts=cel(c.id,d).filter(([x])=>T[x]);if(ts.some(([x])=>isCont(T[x])))noites++;if(info[d].fds&&ts.some(([x])=>!isCont(T[x])))fds++}
