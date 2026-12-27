@@ -17,7 +17,7 @@ Os dados de cada forma de abrir ficam separados: para passar de uma para a outra
 - **Equipa**: todos os colaboradores, com a **ficha** de cada um:
   - nº, nome, categoria, **tipologia de horário**, horas semanais, redução diária (amamentação, estatutos), horas do mês fixas;
   - **condições**: não faz noites, não trabalha ao fim de semana/feriado, folgas fixas, máximo de noites, turnos permitidos, postos em que pode trabalhar, observações.
-  - **condições específicas**, quantas forem precisas: não pode fazer, só pode fazer, no máximo (por mês, semana ou dias seguidos), turno fixo, não trabalhar com um colega, prefere, evitar. Cada uma pode limitar-se a dias da semana, feriados e datas. Contam nos alertas e na geração automática.
+  - **condições específicas**, quantas forem precisas: não pode fazer, só pode fazer, no máximo (por mês, semana ou dias seguidos), turno fixo, não trabalhar com um colega, prefere, evitar. Cada uma aceita um ou vários turnos, períodos ou postos (ex.: fixo M53 ou T29) e pode limitar-se a dias da semana, feriados e datas. Contam nos alertas e na geração automática.
 - **Serviço e regras**:
   - nome e **nuances do serviço** (notas que aparecem por cima do mapa);
   - **necessidades do serviço**: mínimo de enfermeiros por período (manhã/tarde/noite), por posto e por tipo de dia (todos, dias úteis, fins de semana e feriados);
