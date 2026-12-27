@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horários de enfermagem</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Horários">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d2125">
 <meta name="claude:search" content="Aplicação gratuita de gestão de horários de enfermagem. Escolhe-se um turno ou ausência da paleta e marca-se numa grelha colaboradores × dias, com posto de trabalho. Cada colaborador tem uma ficha com tipologia de horário, horas semanais e condições (sem noites, sem fins de semana, folgas fixas, turnos e postos permitidos); o serviço define necessidades mínimas por período e posto, e a aplicação gera uma proposta automática que as cumpre. Mostra horas face ao alvo, cobertura e alertas, com vista por colaborador e exportação. Também conhecido como escala de serviço, mapa de turnos ou rota de enfermagem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -187,6 +193,7 @@ summary{cursor:pointer;font-weight:600}
     <button data-a="copyprev">Copiar mês anterior para este mês</button>
     <button data-a="clear">Limpar este mês</button>
     <button data-a="print">Imprimir</button>
+    <button data-a="inst" id="minst" hidden>Instalar aplicação…</button>
    </div>
   </div>
   </div>
@@ -321,6 +328,14 @@ summary{cursor:pointer;font-weight:600}
  <p class="hint" id="d2hint"></p>
  <textarea id="d2text" readonly></textarea>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="d2copy">Copiar</button><button id="d2dl">Descarregar ficheiro</button><span class="grow"></span><button id="d2close" class="pri">Fechar</button></div>
+</dialog>
+
+<dialog id="dlgI">
+ <h2>Instalar a aplicação</h2>
+ <p id="itxt"></p>
+ <ol id="ipas" style="padding-left:1.3em;line-height:1.6"></ol>
+ <p class="hint">Fica com ícone e janela próprios e abre sem internet. Os horários ficam guardados neste navegador; se instalar a partir de outro navegador ou computador, leve-os com Mais → Cópia de segurança (JSON).</p>
+ <div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="iclose" class="pri">Fechar</button></div>
 </dialog>
 
 <dialog id="dlg3">
@@ -1010,7 +1025,7 @@ function csv(){
  return '\ufeff'+L.join('\r\n');
 }
 $('mmenu').addEventListener('click',async e=>{
- const b=e.target.closest('[data-a]');if(!b)return;$('mmenu').classList.remove('open');const a=b.dataset.a;
+ const b=e.target.closest('[data-a]');if(!b)return;$('mmenu').classList.remove('open');const a=b.dataset.a;if(a==='inst')return instalarWeb();
  if(a==='csv')mostrarExport('Exportar mês (CSV)','Separador ponto e vírgula, abre no Excel ou LibreOffice.',csv(),`horario-${ui.mes}.csv`,'text/csv');
  else if(a==='json')mostrarExport('Cópia de segurança','Contém equipa, fichas, tipologias, turnos, ausências, postos, necessidades, regras e todos os meses.',JSON.stringify(S,null,1),`horarios-enfermagem-${ui.mes}.json`,'application/json');
  else if(a==='imp')$('file').click();
@@ -1047,6 +1062,29 @@ async function oferecerInstalar(){
  b.onclick=async()=>{const r=await desk.install[open?'open':'request']().catch(()=>'failed');
   if(r==='installed'){toast('A instalar: depois abra “Horários de enfermagem” pelo ícone no computador.');setTimeout(oferecerInstalar,4000)}
   else if(r==='failed'||r==='unavailable')toast('Não foi possível instalar aqui. Abra esta página na app Claude para computador.')};
+}
+/* instalação a partir do site (PWA) */
+let pedido=null;
+const comoApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function passosInstalar(){
+ const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+ if(ios)return['No iPhone ou iPad:',['Toque em Partilhar (quadrado com uma seta para cima).','Escolha “Adicionar ao ecrã principal”.','Toque em “Adicionar”.']];
+ if(/Firefox/.test(u)&&!/Android/.test(u))return['O Firefox pode não permitir instalar aplicações. Use o Chrome ou o Edge:',['Aqui, faça Mais → Cópia de segurança (JSON).','Abra este mesmo endereço no Chrome ou no Edge e carregue em “Instalar aplicação”.','Na aplicação, faça Mais → Importar cópia de segurança.']];
+ if(/Android/.test(u))return['No Android:',['Abra o menu ⋮ do navegador.','Escolha “Instalar aplicação” ou “Adicionar ao ecrã principal”.']];
+ if(/Edg\//.test(u))return['Se já a instalou, procure “Horários” no menu Iniciar. Se não:',['Abra o menu ⋯ do Edge.','Escolha Aplicações → Instalar este site como aplicação.','Confirme em “Instalar”.']];
+ if(/Chrome/.test(u))return['Se a barra de endereço mostrar “Abrir na app”, já está instalada: carregue aí, ou procure “Horários” no menu Iniciar. Se não:',['Abra o menu ⋮ do Chrome.','Escolha Transmitir, guardar e partilhar → Instalar página como app.','Confirme em “Instalar”.']];
+ return['No Safari do Mac:',['Abra o menu Ficheiro.','Escolha “Adicionar à Dock”.']];
+}
+async function instalarWeb(){
+ if(pedido){const p=pedido;pedido=null;$('inst').hidden=true;p.prompt();await p.userChoice.catch(()=>{});return}
+ const[t,l]=passosInstalar();$('itxt').textContent=t;$('ipas').innerHTML=l.map(x=>`<li>${esc(x)}</li>`).join('');$('dlgI').showModal();
+}
+$('iclose').onclick=()=>$('dlgI').close();
+if(!window.claude&&/^https?:$/.test(location.protocol)){
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ $('minst').hidden=comoApp();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(comoApp())return;pedido=e;const b=$('inst');b.textContent='Instalar aplicação';b.className='pri';b.hidden=false;b.onclick=instalarWeb});
+ addEventListener('appinstalled',()=>{pedido=null;$('inst').hidden=true;navigator.storage?.persist?.().catch(()=>{});toast('Aplicação instalada: abra “Horários” pelo ícone.')});
 }
 (async()=>{try{const c=window.claude;if(!c?.use)return;
  c.use('desktop').then(k=>{desk=k;oferecerInstalar()}).catch(()=>{});

@@ -1,12 +1,12 @@
 # Horários de enfermagem
 
-Aplicação web gratuita (um único ficheiro, `index.html`, sem dependências nem servidor) para gerir os horários de uma equipa de enfermagem, com os modelos de turnos do ficheiro `Modelo_turnos.odt`.
+Aplicação web gratuita (`index.html`, sem dependências nem servidor; `manifest.webmanifest`, `sw.js` e `icons/` servem só para a instalar) para gerir os horários de uma equipa de enfermagem, com os modelos de turnos do ficheiro `Modelo_turnos.odt`.
 
 ## Abrir pelo ícone no computador
 
 - **Pela app Claude para computador (Windows ou Mac)**: abra o artefacto “Horários de enfermagem” e carregue em **Instalar no computador** (no cabeçalho) ou em *Install as app* no menu do artefacto. Fica com janela e ícone próprios no menu Iniciar / ambiente de trabalho (Windows) ou na pasta Aplicações (Mac).
-- **Pelo GitHub Pages**: abra https://alexandrerebeloproject.github.io/Hor-rios/ no Chrome ou Edge e instale-a como aplicação (Chrome: menu ⋮ → *Transmitir, guardar e partilhar* → *Instalar página como app*; Edge: *Aplicações* → *Instalar este site como aplicação*).
-- **Sem internet**: guarde este `index.html` numa pasta, clique com o botão direito → *Enviar para* → *Ambiente de trabalho (criar atalho)*.
+- **Pelo site (recomendado)**: abra https://alexandrerebeloproject.github.io/Hor-rios/ no Chrome ou Edge e carregue em **Instalar aplicação**, no cabeçalho. Se o botão não aparecer, *Mais → Instalar aplicação…* mostra os passos para o seu navegador (também iPhone e Android). Depois de instalada, abre sem internet e atualiza-se sozinha quando houver ligação.
+- **Sem instalar**: guarde este `index.html` numa pasta, clique com o botão direito → *Enviar para* → *Ambiente de trabalho (criar atalho)*.
 
 Os dados de cada forma de abrir ficam separados: para passar de uma para a outra use *Mais → Cópia de segurança (JSON)* e *Importar*.
 
