@@ -20,9 +20,13 @@ Os dados de cada forma de abrir ficam separados: para passar de uma para a outra
   - **condições específicas**, quantas forem precisas: não pode fazer, só pode fazer, no máximo (por mês, semana ou dias seguidos), turno fixo, não trabalhar com um colega, prefere, evitar. Cada uma aceita um ou vários turnos, períodos ou postos (ex.: fixo M53 ou T29) e pode limitar-se a dias da semana, feriados e datas. Contam nos alertas e na geração automática.
 - **Serviço e regras**:
   - nome e **nuances do serviço** (notas que aparecem por cima do mapa);
-  - **necessidades do serviço**: mínimo de enfermeiros por período (manhã/tarde/noite), por posto e por tipo de dia (todos, dias úteis, fins de semana e feriados);
+  - **necessidades do serviço**: mínimo de enfermeiros por período (manhã/tarde/noite), por posto, com os **dias da semana** e feriados em que se aplica e, se for preciso, os **turnos exigidos** (ex.: Arritmologia, segunda e quarta, M20). Num feriado conta só a opção “feriados”;
   - **tipologias de horário** (Rotativo 35h, Rotativo 40h, Rotativo sem noites, Fixo de manhã… editáveis): horas semanais, faz noites, faz fins de semana, turnos permitidos;
   - turnos, ausências (que descontam ou não horas), postos e regras gerais (descanso mínimo, bloco máximo, dias seguidos).
+
+## Contas do ano
+
+Em **Equipa** há o acumulado de janeiro até ao mês escolhido: horas feitas e devidas, saldo, noites, dias de fim de semana e feriados. O mapa mostra o saldo do ano numa coluna. O saldo que vem do ano anterior escreve-se na ficha. Só contam os meses em que a pessoa tem alguma coisa marcada, e as horas devidas são calculadas com a ficha atual.
 
 ## Gerar proposta
 
@@ -31,7 +35,8 @@ O botão **Gerar proposta…** (no mapa mensal) preenche o mês automaticamente:
 1. cobre primeiro as noites e depois as manhãs e as tardes de cada dia, até aos mínimos das **necessidades do serviço**, incluindo os postos exigidos (ex.: responsável de turno);
 2. opcionalmente, **completa as horas devidas** de cada colaborador, reforçando os dias e períodos com menos pessoas;
 3. respeita a ficha de cada um (tipologia, turnos permitidos, sem noites, sem fins de semana, folgas fixas, máximo de noites, postos), as ausências, o descanso mínimo, o bloco máximo, os dias seguidos e, se escolhido, um dia livre depois de cada noite;
-4. equilibra horas, noites e fins de semana entre a equipa.
+4. equilibra horas, noites e fins de semana entre a equipa e, se escolhido, compensa os meses anteriores do ano (até 16h por pessoa e por mês);
+5. marca o início da última noite do mês e conta os dias seguidos que vêm do mês anterior.
 
 Escolhe-se o turno de manhã, de tarde e o par da noite (ex.: S na véspera + N4), se mantém o que já está marcado e quem entra. No fim mostra o que ficou por cobrir. Cada geração é diferente; “Desfazer” volta atrás.
 
@@ -43,4 +48,4 @@ Horas devidas no mês = dias úteis (sem feriados nem ausências que descontam) 
 
 ## Dados
 
-Os dados ficam no navegador (localStorage). Use **Mais → Cópia de segurança (JSON)** para guardar e **Importar** para restaurar ou passar para outro computador. **Exportar mês (CSV)** abre no Excel/LibreOffice. A aplicação começa vazia: crie a equipa em **Equipa** ou importe uma cópia de segurança.
+Os dados ficam no navegador (localStorage). **Mais → Proteção dos dados** mostra quando foi a última cópia e, no Chrome e no Edge em computador, liga a **cópia automática**: cada alteração é gravada num ficheiro à escolha. Se esse ficheiro for mudado noutro computador, a aplicação pergunta com que versão ficar. Sem cópia automática, há um lembrete ao fim de 7 dias. Use **Mais → Cópia de segurança (JSON)** para guardar à mão e **Importar** para restaurar ou passar para outro computador. **Exportar mês (CSV)** abre no Excel/LibreOffice. A aplicação começa vazia: crie a equipa em **Equipa** ou importe uma cópia de segurança.

@@ -105,7 +105,13 @@ label.f{display:grid;gap:2px;font-size:13px;color:var(--mute)}
 label.f input,label.f select,label.f textarea{color:var(--ink)}
 .x{min-height:36px;padding:4px 10px}
 .scroll{overflow-x:auto}
-#cn select{min-width:7.5em}#cn td:first-child select{min-width:12em}
+.nec{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.nec .nl{display:grid;grid-template-columns:minmax(0,1fr) 7.5em auto auto;gap:8px;align-items:center}.nec .nl label{font-size:13px;color:var(--mute);white-space:nowrap}.nec .nl input{width:4.2em;color:var(--ink)}
+.nec details{margin-top:6px}.nec summary{font-size:13.5px;font-weight:500}.nec .hint{margin:8px 0 4px}.nec small{color:var(--mute);font-size:11px}
+.aviso{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid #e0a800;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.aviso.mau{border-left-color:var(--acc)}.aviso span{flex:1 1 320px}.aviso button{min-height:36px;padding:5px 12px;font-size:14px}
+.contas td:nth-child(n+2),.contas th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.contas tfoot td{font-weight:600}
+.status.mau{color:var(--acc);font-weight:600}
 .cond{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
 .cond .top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.cond .top b{flex:1;font-size:14px}
 .cond .fgrid{margin:0 0 8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
@@ -151,11 +157,11 @@ summary{cursor:pointer;font-weight:600}
 .cfg>.card{vertical-align:top;break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
 .tipo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.tipo summary span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
 .eq tbody tr:hover{background:var(--we)}
-@media(max-width:700px){header{position:static}.pal .grp{flex-wrap:nowrap;overflow-x:auto;width:100%}.pal .grp>*{flex:none}.tabs button{font-size:13px}.wrap{max-height:80vh}.acts{margin-left:0;width:100%}.acts .status{flex:1}.tabs{width:100%}.tabs button{flex:1;padding:6px 8px}}
+@media(max-width:700px){.nec .nl{grid-template-columns:minmax(0,1fr) auto}header{position:static}.pal .grp{flex-wrap:nowrap;overflow-x:auto;width:100%}.pal .grp>*{flex:none}.tabs button{font-size:13px}.wrap{max-height:80vh}.acts{margin-left:0;width:100%}.acts .status{flex:1}.tabs{width:100%}.tabs button{flex:1;padding:6px 8px}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
- header,.pal,.opts,.noprint,.al-card{display:none!important}
+ header,.aviso,.pal,.opts,.noprint,.al-card{display:none!important}
  body{background:#fff;color:#000}main{padding:0;max-width:none}
  .wrap{max-height:none;overflow:visible;border:0}
  .g th.nm,.g td.nm,.g thead th{position:static}
@@ -191,6 +197,7 @@ summary{cursor:pointer;font-weight:600}
    <div class="pop">
     <button data-a="csv">Exportar mês (CSV)</button>
     <button data-a="json">Cópia de segurança (JSON)</button>
+    <button data-a="cop">Proteção dos dados…</button>
     <button data-a="imp">Importar cópia de segurança…</button>
     <button data-a="copyprev">Copiar mês anterior para este mês</button>
     <button data-a="clear">Limpar este mês</button>
@@ -204,6 +211,7 @@ summary{cursor:pointer;font-weight:600}
 </header>
 
 <main>
+ <div class="aviso" id="aviso" role="status" hidden></div>
  <section id="v-mapa">
   <p class="notas" id="notas" hidden></p>
   <div class="pal" id="pal"></div>
@@ -232,6 +240,11 @@ summary{cursor:pointer;font-weight:600}
    <p class="hint">Cada colaborador tem uma ficha com a tipologia de horário, as horas semanais e as suas condições. A aplicação avisa quando o horário não as cumpre.</p>
    <div class="scroll"><table><thead><tr><th>Nº</th><th>Nome</th><th>Categoria</th><th>Tipologia</th><th>Horas/sem.</th><th>Condições</th><th>Horas devidas no mês</th><th></th></tr></thead><tbody id="eqb"></tbody></table></div>
   </div>
+  <div class="card eq" style="margin-top:16px">
+   <h2 id="ctitle">Contas do ano</h2>
+   <p class="hint">Soma de janeiro até ao mês escolhido no cabeçalho. Só contam os meses em que a pessoa tem alguma coisa marcada, e as horas devidas são calculadas com a ficha atual. O saldo do ano anterior escreve-se na ficha. “Gerar proposta” usa estas contas para compensar.</p>
+   <div class="scroll"><table class="contas"><thead><tr><th>Nome</th><th>Meses</th><th>Horas feitas</th><th>Devidas</th><th>Do ano anterior</th><th>Saldo</th><th>Noites</th><th>Dias de fim de semana</th><th>Feriados</th></tr></thead><tbody id="ctb"></tbody><tfoot id="ctf"></tfoot></table></div>
+  </div>
  </section>
 
  <section id="v-cfg" hidden>
@@ -243,8 +256,8 @@ summary{cursor:pointer;font-weight:600}
    </div>
    <div class="card">
     <h2>Necessidades do serviço</h2>
-    <p class="hint">Mínimo de enfermeiros de serviço em cada período (manhã às 11:00, tarde às 18:00, noite às 04:00). “Qualquer posto” conta toda a equipa; escolha um posto para exigir alguém nesse posto.</p>
-    <div class="scroll"><table><thead><tr><th>Posto</th><th>Período</th><th>Dias</th><th>Mínimo</th><th></th></tr></thead><tbody id="cn"></tbody></table></div>
+    <p class="hint">Mínimo de enfermeiros de serviço em cada período (manhã às 11:00, tarde às 18:00, noite às 04:00). “Qualquer posto” conta toda a equipa; escolha um posto para exigir alguém nesse posto. Abra a segunda linha para escolher os dias da semana e os turnos.</p>
+    <div id="cn"></div>
     <div class="row"><button id="addn">Adicionar necessidade</button></div>
    </div>
    <div class="card">
@@ -316,6 +329,7 @@ summary{cursor:pointer;font-weight:600}
   <div class="row" style="flex-direction:column;align-items:flex-start">
    <label><input type="checkbox" id="g-manter" checked> Manter os turnos já marcados (se desligar, os turnos do mês são apagados; as ausências ficam)</label>
    <label><input type="checkbox" id="g-comp" checked> Completar as horas devidas de cada colaborador, reforçando os dias e períodos com menos pessoas</label>
+   <label><input type="checkbox" id="g-ano" checked> <span>Compensar os meses anteriores de <span id="g-anon"></span>: horas a mais ou em falta (até 16h por pessoa), noites, fins de semana e feriados</span></label>
    <label><input type="checkbox" id="g-folga" checked> Dia livre depois de sair de uma noite</label>
    <label><input type="checkbox" id="g-extra" checked> Permitir horas acima das devidas quando não há outra forma de cobrir o serviço</label>
   </div>
@@ -330,6 +344,15 @@ summary{cursor:pointer;font-weight:600}
  <p class="hint" id="d2hint"></p>
  <textarea id="d2text" readonly></textarea>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="d2copy">Copiar</button><button id="d2dl">Descarregar ficheiro</button><span class="grow"></span><button id="d2close" class="pri">Fechar</button></div>
+</dialog>
+
+<dialog id="dlgB">
+ <h2>Proteção dos dados</h2>
+ <p>Os horários ficam guardados neste navegador. Se limpar os dados do navegador ou o computador avariar, só os recupera com uma cópia de segurança.</p>
+ <p id="btxt"></p>
+ <div class="row" id="bbts"></div>
+ <p class="hint">A cópia tem os nomes e números da equipa: guarde-a num sítio a que só quem deve tenha acesso.</p>
+ <div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="bclose" class="pri">Fechar</button></div>
 </dialog>
 
 <dialog id="dlgI">
@@ -359,12 +382,21 @@ const LS='horarios-enf-v1',LSUI='horarios-enf-ui';
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DS=['D','S','T','Q','Q','S','S'];
 const DSL=['dom','seg','ter','qua','qui','sex','sáb'];
-const PER={M:'manhã',T:'tarde',N:'noite'},DIAS={todos:'Todos os dias',uteis:'Dias úteis',fds:'Fins de semana e feriados'};
+const PER={M:'manhã',T:'tarde',N:'noite'},ORDD=[1,2,3,4,5,6,0,'fer'],DIAS={todos:['Todos os dias',ORDD],uteis:['Dias úteis',[1,2,3,4,5]],fds:['Fins de semana e feriados',[6,0,'fer']]};
+/* necessidades: {posto,per,min,dias:[0-6,'fer'],turnos:[]}; num feriado conta só 'fer', não o dia da semana. Com turnos, só esses contam. */
+const necAtiva=(nd,I)=>nd.dias.includes(I.fer?'fer':I.w);
+const listaOu=l=>l.length>1?l.slice(0,-1).join(', ')+' ou '+l[l.length-1]:l[0]||'';
+const necServe=(nd,cod,posto)=>(!nd.posto||posto===nd.posto)&&(!nd.turnos.length||nd.turnos.includes(cod));
+function diasTxt(l){
+ for(const[t,x]of Object.values(DIAS))if(x.length===l.length&&x.every(y=>l.includes(y)))return t.toLowerCase();
+ return l.length?ORDD.filter(x=>l.includes(x)).map(x=>x==='fer'?'feriados':DSL[x]).join(', '):'nenhum dia (não conta)';
+}
 
 /* ---------- utilidades ---------- */
 function min(t){const[a,b]=String(t||'0:0').split(':').map(Number);return a*60+(b||0)}
 const span=t=>{let a=min(t.ini),b=min(t.fim);if(b<=a)b+=1440;return[a,b]};
 const dur=t=>span(t)[1]-span(t)[0];
+const sinal=m=>(m>0?'+':'')+hrs(m);
 const hrs=m=>{const s=m<0?'−':'';m=Math.abs(m);const h=Math.floor(m/60),r=Math.round(m%60);return s+(r?h+'h'+String(r).padStart(2,'0'):h+'h')};
 function cat(t){const a=min(t.ini);return a<420||a>=1200?'N':a<720?'M':'T'}
 const isNoite=t=>cat(t)==='N';
@@ -387,21 +419,22 @@ function migrar(S){
  if(!S.necessidades){const m=S.regras.min||{M:3,T:2,N:2},r=S.postos.find(p=>p.resp);
   S.necessidades=['M','T','N'].map(k=>({posto:'',per:k,dias:'todos',min:m[k]??0}));
   if(r)['M','T','N'].forEach(k=>S.necessidades.push({posto:r.nome,per:k,dias:'todos',min:1}));}
+ for(const n of S.necessidades){if(!Array.isArray(n.dias))n.dias=[...(DIAS[n.dias]||DIAS.todos)[1]];if(!Array.isArray(n.turnos))n.turnos=[]}
  delete S.regras.min;
  const tip0=S.tipologias[0]?.id||'';
- for(const c of S.colabs)for(const[k,v]of Object.entries({num:'',nome:'',categoria:'Enfermeiro(a)',tip:tip0,horasSem:'',reducao:'',horas:'',semNoites:false,semFds:false,folgas:[],maxNoites:'',turnos:[],postos:[],conds:[],obs:''}))if(c[k]==null)c[k]=Array.isArray(v)?[]:v;
+ for(const c of S.colabs)for(const[k,v]of Object.entries({num:'',nome:'',categoria:'Enfermeiro(a)',tip:tip0,horasSem:'',reducao:'',horas:'',semNoites:false,semFds:false,folgas:[],maxNoites:'',turnos:[],postos:[],conds:[],transp:{},obs:''}))if(c[k]==null)c[k]=Array.isArray(v)?[]:k==='transp'?{}:v;
  for(const c of S.colabs)for(const k of c.conds){if(!Array.isArray(k.alvos))k.alvos=k.alvo?[k.alvo]:['*'];delete k.alvo}
  S.v=2;return S;
 }
 let S=JSON.parse($('dados').textContent);
 let dirty=false;
+const undo=[];
+let art=null,dls=null;
 try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.rev>S.rev){S=d;dirty=true}}catch(e){}
 migrar(S);
 let ui={view:'mapa',mes:'',brush:'',pc:'',posto:'',af:'todos'};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(LSUI)||'{}'))}catch(e){}
 if(!ui.mes){const t=new Date();ui.mes=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
-const undo=[];
-let art=null,dls=null;
 
 const tmap=()=>Object.fromEntries(S.turnos.map(t=>[t.cod,t]));
 const amap=()=>Object.fromEntries(S.ausencias.map(a=>[a.cod,a]));
@@ -415,31 +448,124 @@ function cor(t){
 const acor=a=>a.cor||(a.desconta?'#b9c3cc':'#e3e8ec');
 const fg=hex=>{const n=parseInt(String(hex).slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#111':'#fff'};
 const ym=()=>ui.mes.split('-').map(Number);
-const ndias=()=>{const[y,m]=ym();return new Date(y,m,0).getDate()};
+const ndias=(k=ui.mes)=>{const[y,m]=k.split('-').map(Number);return new Date(y,m,0).getDate()};
 const mesData=(k=ui.mes)=>S.meses[k]||(S.meses[k]={});
 const cel=(cid,d,k=ui.mes)=>((S.meses[k]||{})[cid]||{})[d]||[];
 function setCel(cid,d,arr,k=ui.mes){const m=mesData(k);m[cid]=m[cid]||{};if(arr.length)m[cid][d]=arr;else delete m[cid][d]}
 function addMes(k,n){let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+String(m).padStart(2,'0')}
 function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+const ferCache={};
 function feriados(y){
  const f={'1-1':'Ano Novo','4-25':'Dia da Liberdade','5-1':'Dia do Trabalhador','6-10':'Dia de Portugal','8-15':'Assunção de Nossa Senhora','10-5':'Implantação da República','11-1':'Todos os Santos','12-1':'Restauração da Independência','12-8':'Imaculada Conceição','12-25':'Natal'};
  const p=pascoa(y),add=(n,nm)=>{const d=new Date(p);d.setDate(d.getDate()+n);f[(d.getMonth()+1)+'-'+d.getDate()]=nm};
  add(-2,'Sexta-feira Santa');add(0,'Páscoa');add(60,'Corpo de Deus');return f;
 }
-function diaInfo(){const[y,m]=ym(),f=feriados(y),n=ndias(),o=[];for(let d=1;d<=n;d++){const w=new Date(y,m-1,d).getDay(),fer=f[m+'-'+d]||'';o[d]={w,fer,fds:w===0||w===6||!!fer}}return o}
+function diaInfo(k=ui.mes){const[y,m]=k.split('-').map(Number),f=ferCache[y]||(ferCache[y]=feriados(y)),n=ndias(k),o=[];for(let d=1;d<=n;d++){const w=new Date(y,m-1,d).getDay(),fer=f[m+'-'+d]||'';o[d]={w,fer,fds:w===0||w===6||!!fer}}return o}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
 function confirmar(titulo,texto){return new Promise(r=>{$('d3title').textContent=titulo;$('d3text').textContent=texto;const d=$('dlg3');d.showModal();$('d3yes').onclick=()=>{d.close();r(true)};$('d3no').onclick=()=>{d.close();r(false)}})}
 const nomeC=c=>c.nome||('Nº '+c.num);
 
 /* ---------- persistência ---------- */
-function persist(){S.rev=Date.now();dirty=true;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}status()}
+let falhou=false;
+function persist(){S.rev=Date.now();dirty=true;try{localStorage.setItem(LS,JSON.stringify(S));falhou=false}catch(e){falhou=true}status();avisoCopia();agendarCopia()}
+
+/* ---------- cópias de segurança ---------- */
+// cop: última cópia (rev e hora) e, na cópia automática, a última revisão gravada no ficheiro (frev)
+const LSC='horarios-enf-copia',DIA=864e5;
+let cop={rev:0,ts:0,adiar:0,nome:'',frev:0};
+const lerCop=()=>{try{Object.assign(cop,JSON.parse(localStorage.getItem(LSC)||'{}'))}catch(e){}};lerCop();
+function marcarCop(o){lerCop();Object.assign(cop,o);try{localStorage.setItem(LSC,JSON.stringify(cop))}catch(e){}}
+let fh=null,copEst='off',copT=0,aCopiar=false,noFich=null; // copEst: off | ok | parada | erro | conflito
+const podeAuto=()=>!window.claude&&'showSaveFilePicker'in window;
+const hojeISO=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const nomeCopia=()=>`horarios-enfermagem-${hojeISO()}.json`;
+const quando=ts=>{const d=new Date(ts),h=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'hoje às '+h:d.toLocaleDateString('pt-PT')+' às '+h};
+const idb=(modo,fn)=>new Promise((ok,ko)=>{const r=indexedDB.open('horarios-enf',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>ko(r.error);
+ r.onsuccess=()=>{const db=r.result,tx=db.transaction('kv',modo),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();ok(q.result)};tx.onerror=tx.onabort=()=>{db.close();ko(tx.error)}}});
+function agendarCopia(){if(fh&&copEst!=='conflito'){clearTimeout(copT);copT=setTimeout(escreverCopia,1200)}}
+async function escreverCopia(forcar){
+ clearTimeout(copT);copT=0;if(!fh||!S.colabs.length)return;
+ if(aCopiar){agendarCopia();return}
+ aCopiar=true;const rev=S.rev;
+ try{
+  if(await fh.queryPermission({mode:'readwrite'})!=='granted')copEst='parada';
+  else{
+   let d=null;if(forcar!==true)try{d=JSON.parse(await(await fh.getFile()).text())}catch(e){if(!(e instanceof SyntaxError))throw e}
+   lerCop();
+   // o ficheiro foi mudado noutro computador: não o substituir sem perguntar
+   if(d&&Array.isArray(d.colabs)&&d.rev!==cop.frev&&d.rev!==rev){noFich=d;copEst='conflito'}
+   else{if(!d||d.rev!==rev){const w=await fh.createWritable();await w.write(JSON.stringify(S,null,1));await w.close()}
+    copEst='ok';marcarCop({rev,frev:rev,ts:Date.now()})}
+  }
+ }catch(e){copEst=e?.name==='NotAllowedError'?'parada':'erro'}
+ aCopiar=false;status();avisoCopia();
+ if(copEst==='ok'&&S.rev!==rev)agendarCopia();
+}
+async function copiaAgora(){
+ const rev=S.rev;if(await ficheiro(nomeCopia(),JSON.stringify(S,null,1),'application/json')){marcarCop({rev,ts:Date.now()});toast('Cópia descarregada para a pasta das transferências')}
+ else toast('Não foi possível descarregar; use Mais → Cópia de segurança (JSON) → Copiar');
+ avisoCopia();
+}
+async function ativarCopia(){
+ if(!S.colabs.length){toast('Crie ou importe primeiro a equipa: ainda não há nada para copiar');return}
+ let h;try{h=await showSaveFilePicker({suggestedName:'horarios-enfermagem-copia.json',startIn:'documents',types:[{description:'Cópia dos horários',accept:{'application/json':['.json']}}]})}
+ catch(e){if(e?.name!=='AbortError')toast('Não foi possível escolher o ficheiro');return}
+ fh=h;copEst='ok';marcarCop({nome:h.name,frev:0});await idb('readwrite',s=>s.put(h,'ficheiro')).catch(()=>{});
+ await escreverCopia(true);if(copEst==='ok')toast('Cópia automática ligada: '+h.name);
+}
+async function desligarCopia(){clearTimeout(copT);fh=null;copEst='off';marcarCop({nome:'',frev:0});await idb('readwrite',s=>s.delete('ficheiro')).catch(()=>{});status();avisoCopia()}
+async function retomarCopia(){
+ try{if(await fh.requestPermission({mode:'readwrite'})!=='granted'){toast('Sem autorização: a cópia automática continua parada');return}}catch(e){copEst='erro';avisoCopia();return}
+ copEst='ok';await escreverCopia();if(copEst==='ok')toast('Cópia automática retomada');
+}
+async function usarFicheiro(){
+ const d=noFich;if(!d||!await confirmar('Abrir a versão do ficheiro',`Substituir os dados deste navegador pelos do ficheiro, gravados ${quando(d.rev)}?`))return;
+ noFich=null;copEst='ok';marcarCop({frev:d.rev});change(()=>{S=migrar(d)});
+}
+async function ficarComEsta(){if(!await confirmar('Ficar com a versão deste computador','O ficheiro da cópia passa a ter os dados deste navegador, e a outra versão perde-se.'))return;noFich=null;await escreverCopia(true)}
+const ACOP={agora:['Guardar cópia agora',copiaAgora],ativar:['Ligar cópia automática…',ativarCopia],retomar:['Retomar',retomarCopia],outro:['Escolher outro ficheiro…',ativarCopia],tentar:['Tentar de novo',()=>escreverCopia()],
+ desligar:['Desligar cópia automática',desligarCopia],abrir:['Abrir a do ficheiro',usarFicheiro],ficar:['Ficar com a deste computador',ficarComEsta],adiar:['Lembrar amanhã',()=>{marcarCop({adiar:Date.now()+DIA});avisoCopia()}]};
+const btsCop=(l,p)=>l.map((k,i)=>`<button data-cop="${k}" ${i===0&&p?'class="pri"':''}>${ACOP[k][0]}</button>`).join('');
+function estadoCopia(){
+ if(falhou)return{mau:1,t:'As últimas alterações NÃO ficaram guardadas neste navegador (espaço cheio ou bloqueado). Guarde já uma cópia.',b:['agora']};
+ if(fh&&copEst==='conflito')return{mau:1,t:`O ficheiro “${cop.nome}” tem outra versão, gravada ${quando(noFich.rev)}. A deste navegador é de ${quando(S.rev)}. Com qual quer ficar?`,b:['abrir','ficar']};
+ if(fh&&copEst==='erro')return{mau:1,t:`Não foi possível gravar a cópia automática em “${cop.nome}”. O ficheiro pode ter sido mudado de sítio ou apagado.`,b:['tentar','outro','agora']};
+ if(fh&&copEst==='parada'&&S.rev!==cop.frev)return{t:'A cópia automática está parada: o navegador precisa que a autorize outra vez.',b:['retomar']};
+ if(!fh&&S.colabs.length&&S.rev!==cop.rev&&Date.now()>cop.adiar&&(!cop.ts||Date.now()-cop.ts>7*DIA))
+  return{t:cop.ts?`Há alterações por copiar. A última cópia de segurança é de ${quando(cop.ts)}.`:'Ainda não guardou nenhuma cópia de segurança destes horários.',b:podeAuto()?['ativar','agora','adiar']:['agora','adiar']};
+ return null;
+}
+function avisoCopia(){
+ const a=$('aviso'),e=window.claude?null:estadoCopia();a.hidden=!e;
+ if(e){a.className='aviso'+(e.mau?' mau':'');const h=`<span>${esc(e.t)}</span>${btsCop(e.b,true)}`;if(a.innerHTML!==h)a.innerHTML=h}else a.innerHTML='';
+ if($('dlgB').open)dlgCopia();
+}
+function dlgCopia(){
+ const e=estadoCopia();
+ $('btxt').innerHTML=(cop.ts?`Última cópia: <b>${esc(quando(cop.ts))}</b>${S.rev===cop.rev?', com tudo o que está marcado agora.':'. Já houve alterações depois disso.'}`:'<b>Ainda não há nenhuma cópia.</b>')+'<br>'+
+  (fh?copEst==='ok'?`Cópia automática <b>ligada</b>: cada alteração é gravada em “${esc(cop.nome)}”.`:esc(e?.t||'A cópia automática está parada até a autorizar outra vez.'):podeAuto()?'Cópia automática <b>desligada</b>. Se a ligar, escolhe um ficheiro no computador e a aplicação grava lá cada alteração.':'A cópia automática só funciona no Chrome ou no Edge, num computador. Aqui, guarde a cópia à mão: a aplicação lembra-o todas as semanas.');
+ $('bbts').innerHTML=btsCop(fh?copEst==='ok'?['agora','outro','desligar']:copEst==='parada'?['retomar','agora','desligar']:[...new Set([...(e?.b||[]),'agora','desligar'])]:podeAuto()?['ativar','agora']:['agora'],true);
+}
+for(const i of['aviso','bbts'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-cop]');if(b)ACOP[b.dataset.cop][1]()});
+$('bclose').onclick=()=>$('dlgB').close();
+async function iniciarCopia(){
+ if(podeAuto()){try{fh=await idb('readonly',s=>s.get('ficheiro'))||null;if(fh){copEst=await fh.queryPermission({mode:'readwrite'})==='granted'?'ok':'parada';if(copEst==='ok')await escreverCopia()}}catch(e){if(fh)copEst='erro'}}
+ if(S.colabs.length&&window.chrome)navigator.storage?.persist?.().catch(()=>{});
+ status();avisoCopia();
+}
+addEventListener('visibilitychange',()=>{if(document.hidden&&copT)escreverCopia()});
+// a mesma aplicação aberta noutra janela: acompanhar as alterações em vez de as apagar
+addEventListener('storage',e=>{
+ if(e.key===LSC){lerCop();status();avisoCopia()}
+ else if(e.key===LS&&e.newValue){try{const d=JSON.parse(e.newValue);if(d.rev>S.rev){S=migrar(d);undo.length=0;render();if($('dlg').open)$('dlg').close();toast('Atualizado com as alterações feitas noutra janela')}}catch(x){}}
+});
 function saveUI(){try{localStorage.setItem(LSUI,JSON.stringify(ui))}catch(e){}}
 function snap(){undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();$('undo').disabled=false}
 function change(fn,keep){snap();fn();persist();render(keep)}
 function status(){
  const b=$('save');
  if(art){b.hidden=false;b.className=dirty?'dirty':'pri';b.textContent=dirty?'Guardar alterações':'Guardado';b.disabled=!dirty;$('status').textContent=dirty?'Alterações só neste navegador':''}
- else{b.hidden=true;$('status').textContent='Guardado neste navegador';$('status').className='status ok'}
+ else{b.hidden=true;$('status').textContent=falhou?'Não guardado':fh&&copEst==='ok'&&cop.frev===S.rev?'Guardado, com cópia automática':'Guardado neste navegador';$('status').className=falhou?'status mau':'status ok'}
  $('undo').disabled=!undo.length;
 }
 async function source(){
@@ -505,7 +631,6 @@ function condTxt(k){
 // d pode sair do mês em curso (0 = último dia do mês anterior)
 const dataD=d=>{const[y,m]=ym();return new Date(y,m-1,d)};
 const celAt=(cid,d)=>{if(d>=1&&d<=ndias())return cel(cid,d);const x=dataD(d);return cel(cid,x.getDate(),x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))};
-const ferCache={};
 function condAtiva(k,d){
  const x=dataD(d),y=x.getFullYear(),iso=y+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
  if(k.ini&&iso<k.ini||k.fim&&iso>k.fim)return false;
@@ -515,6 +640,7 @@ const alvoCasa=(a,t,p)=>a==='*'||(a.startsWith('per:')?cat(t)===a.slice(4):a.sta
 const condCasa=(k,t,p)=>k.alvos.some(a=>alvoCasa(a,t,p));
 // uma noite conta no dia em que começa: a continuação (N4 depois de S) não volta a contar
 const ehCont=(cid,d,t,T)=>isCont(t)&&celAt(cid,d-1).some(([z])=>T[z]?.fim==='24:00');
+const trabDia=(cid,d,T)=>celAt(cid,d).some(([x])=>T[x]&&!ehCont(cid,d,T[x],T));
 const condProibe=(k,d,t,p,cont)=>condAtiva(k,d)&&(k.tipo==='nao'?(!cont||k.alvos.includes('*'))&&condCasa(k,t,p):k.tipo==='so'?!cont&&!condCasa(k,t,p):false);
 const condDia=(k,cid,d,T)=>condAtiva(k,d)?celAt(cid,d).filter(([x,p])=>T[x]&&!ehCont(cid,d,T[x],T)&&condCasa(k,T[x],p)).length:0;
 // valor atual do limite "max" em torno do dia d; extra = Map(dia → turnos a acrescentar)
@@ -525,11 +651,41 @@ function condConta(k,cid,d,T,extra){
  for(let e=a;e<=b;e++)q+=v(e);return q;
 }
 const catsDia=(cid,d,T)=>new Set(celAt(cid,d).filter(([x])=>T[x]&&!ehCont(cid,d,T[x],T)).map(([x])=>cat(T[x])));
-function alvo(c,info){
+function alvo(c,info,k=ui.mes){
  if(c.horas!==''&&c.horas!=null&&!isNaN(+c.horas))return +c.horas*60;
  const r=regrasC(c),A=amap();let dias=0;
- for(let d=1;d<info.length;d++){if(info[d].fds)continue;if(cel(c.id,d).some(([x])=>A[x]?.desconta))continue;dias++}
+ for(let d=1;d<info.length;d++){if(info[d].fds)continue;if(cel(c.id,d,k).some(([x])=>A[x]?.desconta))continue;dias++}
  return Math.max(0,Math.round(dias*(r.hs/5-r.red)*60));
+}
+
+/* ---------- contas do ano ---------- */
+// null = a pessoa não tem nada marcado nesse mês, e o mês não conta para ela
+function contasMes(c,k,T=tmap()){
+ const m=(S.meses[k]||{})[c.id];if(!m||!Object.keys(m).length)return null;
+ const info=diaInfo(k),o={mins:0,noites:0,fds:0,fer:0,alvo:alvo(c,info,k)},pk=addMes(k,-1);
+ const vesp=d=>(d>1?m[d-1]||[]:cel(c.id,ndias(pk),pk)).some(([x])=>T[x]?.fim==='24:00');
+ for(let d=1;d<info.length;d++){let trab=false;
+  for(const[x]of m[d]||[]){const t=T[x];if(!t)continue;o.mins+=dur(t);if(isNoite(t)&&min(t.ini)<420)o.noites++;if(!(isCont(t)&&vesp(d)))trab=true}
+  if(trab){if(info[d].fer)o.fer++;else if(info[d].fds)o.fds++}}
+ return o;
+}
+const transp=(c,y)=>{const v=parseFloat(c.transp?.[y]);return isNaN(v)?0:Math.round(v*60)};
+// de janeiro até ao mês indicado (inclusive)
+function contasAno(c,ate=ui.mes,T=tmap()){
+ const[y,m]=ate.split('-').map(Number),t={meses:0,mins:0,alvo:0,noites:0,fds:0,fer:0,transp:transp(c,y)};
+ for(let j=1;j<=m;j++){const r=contasMes(c,y+'-'+String(j).padStart(2,'0'),T);if(!r)continue;t.meses++;for(const k in r)t[k]+=r[k]}
+ t.saldo=t.mins-t.alvo+t.transp;return t;
+}
+// desvio de cada pessoa nos meses anteriores deste ano: h = saldo de horas; n e f = noites e fins de semana/feriados
+// face à média, mês a mês, de quem os podia fazer (quem entrou a meio do ano não fica em falta)
+function desviosAno(T=tmap()){
+ const[y,m]=ym(),o={};for(const c of S.colabs)o[c.id]={h:transp(c,y),n:0,f:0};
+ for(let j=1;j<m;j++){
+  const l=S.colabs.map(c=>({c,rc:regrasC(c),r:contasMes(c,y+'-'+String(j).padStart(2,'0'),T)})).filter(x=>x.r);
+  const med=(q,v)=>{const a=l.filter(q);if(!a.length)return()=>0;const M=a.reduce((s,x)=>s+v(x.r),0)/a.length;return x=>q(x)?v(x.r)-M:0};
+  const dn=med(x=>x.rc.noites,r=>r.noites),df=med(x=>x.rc.fds,r=>r.fds+r.fer);
+  for(const x of l){const z=o[x.c.id];z.h+=x.r.mins-x.r.alvo;z.n+=dn(x);z.f+=df(x)}}
+ return o;
 }
 
 /* ---------- análise ---------- */
@@ -542,15 +698,15 @@ function blocos(cid){
 }
 function analisar(){
  const R=S.regras,n=ndias(),al=[],bad=new Set(),T=tmap(),A=amap(),P=pmap(),info=diaInfo();
- const pts={M:660,T:1080,N:240},per={},pp={};
- for(const k in pts){per[k]=Array(n+1).fill(0);pp[k]=Array.from({length:n+1},()=>({}))}
+ const pts={M:660,T:1080,N:240},per={},pres={};
+ for(const k in pts){per[k]=Array(n+1).fill(0);pres[k]=Array.from({length:n+1},()=>[])}
  const tot={},add=(t,cid,d,msg)=>{al.push([t,msg,cid]);if(cid&&d)bad.add(cid+':'+d)};
  for(const c of S.colabs){
   const bl=blocos(c.id),nm=nomeC(c),rc=regrasC(c);
   let mins=0,noites=0;
   for(const x of bl){
    if(x.a>=0)mins+=x.b-x.a;
-   for(const k in pts)for(let d=1;d<=n;d++){const t=(d-1)*1440+pts[k];if(x.a<=t&&t<x.b){per[k][d]++;if(x.p)pp[k][d][x.p]=(pp[k][d][x.p]||0)+1}}
+   for(const k in pts)for(let d=1;d<=n;d++){const t=(d-1)*1440+pts[k];if(x.a<=t&&t<x.b){per[k][d]++;pres[k][d].push(x)}}
   }
   const m=[];
   for(const x of bl){const l=m[m.length-1],dia=Math.max(1,Math.floor(x.a/1440)+1);
@@ -561,7 +717,8 @@ function analisar(){
    if(x.b-x.a>R.bloco*60&&x.b>0)add('e',c.id,dia,`${nm}: bloco contínuo de ${hrs(x.b-x.a)} no dia ${dia} (${x.c.join(' + ')})`);
    if(i&&R.descanso>0&&x.a>=0){const g=x.a-m[i-1].b;if(g<R.descanso*60)add('w',c.id,dia,`${nm}: só ${hrs(g)} de descanso antes de ${x.c[0]} no dia ${dia}`)}
   }
-  let run=0;
+  let run=0;for(let d=0;d>-R.dias-31&&trabDia(c.id,d,T);d--)run++;
+  const ant=run;
   for(let d=1;d<=n;d++){
    const hoje=cel(c.id,d),ts=hoje.filter(([x])=>T[x]),as=hoje.filter(([x])=>A[x]),I=info[d];
    const real=ts.filter(([x])=>!ehCont(c.id,d,T[x],T));
@@ -579,7 +736,7 @@ function analisar(){
     if(!rc.fds&&I.fds)add('e',c.id,d,`${nm}: não trabalha ao fim de semana/feriado, mas tem turno no dia ${d}`);
     if(rc.folgas.includes(I.w))add('w',c.id,d,`${nm}: o dia ${d} (${DSL[I.w]}) é folga fixa`);
     run++;
-   }else{if(run>R.dias)add('w',c.id,0,`${nm}: ${run} dias seguidos de trabalho até ao dia ${d-1}`);run=0}
+   }else{if(run>R.dias&&d>1)add('w',c.id,0,`${nm}: ${run} dias seguidos de trabalho até ao dia ${d-1}${run>=d?` (${ant} no mês anterior)`:''}`);run=0}
   }
   if(run>R.dias)add('w',c.id,0,`${nm}: ${run} dias seguidos de trabalho até ao fim do mês`);
   const temTurnos=bl.some(x=>x.a>=0);
@@ -597,10 +754,11 @@ function analisar(){
  const falta={M:Array(n+1).fill(''),T:Array(n+1).fill(''),N:Array(n+1).fill('')},ftot={M:[],T:[],N:[]};
  for(const nd of S.necessidades){
   for(let d=1;d<=n;d++){
-   if(nd.dias==='uteis'&&info[d].fds||nd.dias==='fds'&&!info[d].fds)continue;
-   const v=nd.posto?(pp[nd.per][d][nd.posto]||0):per[nd.per][d];
-   if(v<nd.min){const msg=nd.posto?`${nd.posto} ${v} de ${nd.min}`:`${v} de ${nd.min} enfermeiros`;falta[nd.per][d]+=(falta[nd.per][d]?'; ':'')+msg;if(!nd.posto)ftot[nd.per][d]=1;
-    add(nd.posto?'w':'e','',0,`Dia ${d}, ${PER[nd.per]}: ${msg}`)}
+   if(!necAtiva(nd,info[d]))continue;
+   const v=pres[nd.per][d].filter(x=>necServe(nd,x.c,x.p)).length;
+   if(v<nd.min){const msg=(nd.posto?`${nd.posto} ${v} de ${nd.min}`:`${v} de ${nd.min} enfermeiros`)+(nd.turnos.length?` com ${listaOu(nd.turnos)}`:''),geral=!nd.posto&&!nd.turnos.length;
+    falta[nd.per][d]+=(falta[nd.per][d]?'; ':'')+msg;if(geral)ftot[nd.per][d]=1;
+    add(geral?'e':'w','',0,`Dia ${d}, ${PER[nd.per]}: ${msg}`)}
   }
  }
  return{al,bad,per,falta,ftot,tot,info};
@@ -630,19 +788,19 @@ function renderMapa(){
  $('auto').checked=!!S.regras.auto;$('contlbl').textContent=S.regras.cont||'—';
  const cls=[];let h='<table class="g"><thead><tr><th class="nm">Colaborador</th>';
  for(let d=1;d<=n;d++){const I=info[d];cls[d]=I.fer?'hol':I.fds?'we':'';h+=`<th class="${cls[d]}" title="${esc(I.fer)}">${d}<small>${DS[I.w]}</small></th>`}
- h+='<th>Horas</th><th>Devidas</th><th>Saldo</th><th>Noites</th></tr></thead><tbody>';
+ h+='<th>Horas</th><th>Devidas</th><th>Saldo</th><th>Noites</th><th title="Saldo de horas acumulado de janeiro até este mês">Saldo ano</th></tr></thead><tbody>';
  for(const c of S.colabs){
   const t=An.tot[c.id],rc=regrasC(c),tg=tagsC(c);
   h+=`<tr><td class="nm" data-f="${esc(c.id)}" title="${esc(c.num+' '+c.nome+' · '+rc.tip.nome+(tg.length?' · '+tg.join(' · '):''))}"><small>${esc(c.num)}</small><b>${esc(c.nome)}</b><em>${esc(rc.tip.nome)}${tg.length?' · '+esc(tg.join(' · ')):''}</em></td>`;
   for(let d=1;d<=n;d++){const fx=rc.folgas.includes(info[d].w)||(!rc.fds&&info[d].fds);h+=`<td class="c ${cls[d]}${fx?' fx':''}${An.bad.has(c.id+':'+d)?' bad':''}" data-c="${esc(c.id)}" data-d="${d}">${cel(c.id,d).map(([a,b])=>shHTML(a,b,T,A,P)).join('')}</td>`}
-  const sc=Math.abs(t.saldo)<60?'':t.saldo>0?'color:var(--warn)':'color:var(--acc)';
-  h+=`<td class="tot">${hrs(t.mins)}</td><td class="tot">${hrs(t.alvo)}</td><td class="tot" style="${sc}">${t.saldo>0?'+':''}${hrs(t.saldo)}</td><td class="tot">${t.noites}</td></tr>`;
+  const sCor=v=>Math.abs(v)<60?'':v>0?'color:var(--warn)':'color:var(--acc)',sc=sCor(t.saldo),an=contasAno(c,ui.mes,T);
+  h+=`<td class="tot">${hrs(t.mins)}</td><td class="tot">${hrs(t.alvo)}</td><td class="tot" style="${sc}">${t.saldo>0?'+':''}${hrs(t.saldo)}</td><td class="tot">${t.noites}</td><td class="tot" style="${sCor(an.saldo)}" title="${an.noites} noites, ${an.fds} dias de fim de semana e ${an.fer} feriados este ano">${sinal(an.saldo)}</td></tr>`;
  }
  h+='</tbody><tfoot>';
  for(const[k,L]of[['M','Manhã (11h)'],['T','Tarde (18h)'],['N','Noite (04h)']]){
   h+=`<tr><th class="nm">${L}</th>`;
   for(let d=1;d<=n;d++){const v=An.per[k][d],f=An.falta[k][d],low=An.ftot[k][d];h+=`<td class="${low?'low':f?'nor':cls[d]}" title="${v} enfermeiro(s)${f?' · em falta: '+esc(f):''}">${v}${f&&!low?'*':''}</td>`}
-  h+='<td colspan="4"></td></tr>';
+  h+='<td colspan="5"></td></tr>';
  }
  h+='</tfoot></table>';
  if(!S.colabs.length)h='<div style="padding:24px"><h2>Comece pela equipa</h2><p>Adicione os colaboradores em <b>Equipa</b>, ou importe uma cópia de segurança em <b>Mais → Importar cópia de segurança</b>.</p></div>';
@@ -675,14 +833,31 @@ function renderColab(){
 function renderEq(){
  const info=diaInfo();
  $('eqb').innerHTML=S.colabs.map((c,i)=>{const rc=regrasC(c);return `<tr><td>${esc(c.num)}</td><td><b>${esc(c.nome)}</b></td><td>${esc(c.categoria)}</td><td>${esc(rc.tip.nome)}</td><td>${rc.hs}h</td><td><div class="tags" style="margin:0">${tagsC(c).map(x=>`<span class="tag r">${esc(x)}</span>`).join('')||'<span class="hint">—</span>'}</div></td><td>${hrs(alvo(c,info))}</td><td style="white-space:nowrap"><button class="x" data-fe="${esc(c.id)}">Ficha e condições</button> <button class="x" data-cu="${i}" aria-label="Subir">↑</button> <button class="x" data-cdn="${i}" aria-label="Descer">↓</button></td></tr>`}).join('');
+ const[y,m]=ym(),T=tmap(),l=S.colabs.map(c=>[c,contasAno(c,ui.mes,T)]),q=l.filter(x=>x[1].meses),md=f=>q.length?(q.reduce((s,x)=>s+f(x[1]),0)/q.length):0,dec=v=>v.toFixed(1).replace('.',',');
+ $('ctitle').textContent=`Contas de ${y} (${m>1?'janeiro a ':''}${MESES[m-1].toLowerCase()})`;
+ $('ctb').innerHTML=l.map(([c,t])=>`<tr><td><b>${esc(nomeC(c))}</b></td><td>${t.meses}</td><td>${hrs(t.mins)}</td><td>${hrs(t.alvo)}</td><td>${t.transp?sinal(t.transp):'—'}</td><td style="${Math.abs(t.saldo)<60?'':t.saldo>0?'color:var(--warn)':'color:var(--acc)'}">${sinal(t.saldo)}</td><td>${t.noites}</td><td>${t.fds}</td><td>${t.fer}</td></tr>`).join('');
+ $('ctf').innerHTML=q.length>1?`<tr><td>Média</td><td></td><td>${hrs(Math.round(md(t=>t.mins)))}</td><td>${hrs(Math.round(md(t=>t.alvo)))}</td><td></td><td>${sinal(Math.round(md(t=>t.saldo)))}</td><td>${dec(md(t=>t.noites))}</td><td>${dec(md(t=>t.fds))}</td><td>${dec(md(t=>t.fer))}</td></tr>`:'';
 }
 const tipSel=sel=>S.tipologias.map(t=>`<option value="${esc(t.id)}" ${t.id===sel?'selected':''}>${esc(t.nome)}</option>`).join('');
 const turnChecks=(attr,list)=>`<div class="checks">${S.turnos.map(t=>`<label><input type="checkbox" ${attr} value="${esc(t.cod)}" ${list.includes(t.cod)?'checked':''}>${esc(t.cod)}</label>`).join('')}</div>`;
+const necAb=new Set();
+$('cn').addEventListener('toggle',e=>{const i=e.target.dataset.nab;if(i!=null)necAb[e.target.open?'add':'delete'](+i)},true);
+function renderNec(){
+ $('cn').innerHTML=S.necessidades.map((n,i)=>{const ts=S.turnos.filter(t=>cobre(t,n.per)||n.turnos.includes(t.cod));
+  return `<div class="nec"><div class="nl"><select data-n="${i}" data-f="posto" aria-label="Posto"><option value="">Qualquer posto</option>${S.postos.map(p=>`<option ${p.nome===n.posto?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><select data-n="${i}" data-f="per" aria-label="Período">${Object.entries(PER).map(([k,l])=>`<option value="${k}" ${k===n.per?'selected':''}>${l}</option>`).join('')}</select><label>Mín. <input type="number" min="0" data-n="${i}" data-f="min" value="${esc(n.min)}" aria-label="Mínimo"></label><button class="x" data-nd="${i}" aria-label="Eliminar">✕</button></div>
+  <details data-nab="${i}" ${necAb.has(i)?'open':''}><summary>${esc(diasTxt(n.dias))} · ${n.turnos.length?esc(listaOu(n.turnos)):'qualquer turno'}</summary>
+   <div class="hint">Dias (num feriado conta só “feriados”, e não o dia da semana)</div>
+   <div class="checks">${ORDD.map(w=>`<label><input type="checkbox" data-n="${i}" data-f="dias" value="${w}" ${n.dias.includes(w)?'checked':''}>${w==='fer'?'feriados':DSL[w]}</label>`).join('')}</div>
+   <div class="adds">${Object.entries(DIAS).map(([k,[l]])=>`<button type="button" data-npre="${i}" data-k="${k}">${l}</button>`).join('')}</div>
+   <div class="hint">Turnos (nenhum marcado = qualquer turno). Se marcar, só esses contam, e a proposta automática usa-os aqui.</div>
+   <div class="checks">${ts.map(t=>`<label><input type="checkbox" data-n="${i}" data-f="turnos" value="${esc(t.cod)}" ${n.turnos.includes(t.cod)?'checked':''}>${esc(t.cod)} <small>${esc(t.ini)}–${esc(t.fim)}</small></label>`).join('')||'<span class="hint">Nenhum turno cobre este período.</span>'}</div>
+  </details></div>`}).join('')||'<p class="hint">Sem necessidades definidas.</p>';
+}
 const tipAb=new Set();
 $('ctip').addEventListener('toggle',e=>{const i=e.target.dataset.tid;if(i)tipAb[e.target.open?'add':'delete'](i)},true);
 function renderCfg(){
  $('s-nome').value=S.servico.nome;$('s-notas').value=S.servico.notas;
- $('cn').innerHTML=S.necessidades.map((n,i)=>`<tr><td><select data-n="${i}" data-f="posto" aria-label="Posto"><option value="">Qualquer posto</option>${S.postos.map(p=>`<option ${p.nome===n.posto?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></td><td><select data-n="${i}" data-f="per" aria-label="Período">${Object.entries(PER).map(([k,l])=>`<option value="${k}" ${k===n.per?'selected':''}>${l}</option>`).join('')}</select></td><td><select data-n="${i}" data-f="dias" aria-label="Dias">${Object.entries(DIAS).map(([k,l])=>`<option value="${k}" ${k===n.dias?'selected':''}>${l}</option>`).join('')}</select></td><td><input type="number" min="0" data-n="${i}" data-f="min" value="${esc(n.min)}" style="width:4.5em" aria-label="Mínimo"></td><td><button class="x" data-nd="${i}" aria-label="Eliminar">✕</button></td></tr>`).join('');
+ renderNec();
  $('cpes').innerHTML=S.colabs.map(c=>{const q=tagsC(c).length;return `<button data-fe="${esc(c.id)}">${esc(nomeC(c))}${q?' <b>('+q+')</b>':''}</button>`}).join('')||'<span class="hint">Ainda não há colaboradores: adicione-os em Equipa.</span>';
  $('ctip').innerHTML=S.tipologias.map((t,i)=>`<details class="tipo" data-tid="${esc(t.id)}" ${tipAb.has(t.id)?'open':''}><summary>${esc(t.nome)}<span>${esc(t.horasSem)}h · ${t.noites?'com':'sem'} noites · ${t.fds?'com':'sem'} fins de semana</span></summary>
   <div class="row"><label class="f" style="flex:2">Nome<input type="text" data-tp="${i}" data-f="nome" value="${esc(t.nome)}"></label><label class="f">Horas/semana<input type="number" min="0" step="0.5" data-tp="${i}" data-f="horasSem" value="${esc(t.horasSem)}" style="width:6em"></label></div>
@@ -710,6 +885,7 @@ function fichaBody(){
   <label class="f">Horas semanais (vazio = ${esc(rc.tip.horasSem)}h da tipologia)<input type="number" min="0" step="0.5" data-k="horasSem" value="${esc(c.horasSem)}"></label>
   <label class="f">Redução diária (h): amamentação, estatuto…<input type="number" min="0" step="0.5" data-k="reducao" value="${esc(c.reducao)}"></label>
   <label class="f">Horas do mês fixas (vazio = calcular: ${hrs(alvo({...c,horas:''},info))})<input type="number" min="0" step="0.5" data-k="horas" value="${esc(c.horas)}"></label>
+  <label class="f">Saldo de horas que vem de ${ym()[0]-1} (negativo = horas em falta)<input type="number" step="0.25" data-tr="${ym()[0]}" value="${esc(c.transp[ym()[0]]??'')}"></label>
   <label class="f">Máximo de noites por mês<input type="number" min="0" data-k="maxNoites" value="${esc(c.maxNoites)}"></label>
  </div>
  <fieldset><legend>Condições específicas</legend>
@@ -778,6 +954,7 @@ $('fbody').addEventListener('change',e=>{
  const el=e.target,c=S.colabs.find(x=>x.id===fid);if(!c)return;
  change(()=>{
   if(el.dataset.k)c[el.dataset.k]=el.type==='checkbox'?el.checked:el.value.trim();
+  else if(el.dataset.tr){if(el.value.trim()==='')delete c.transp[el.dataset.tr];else c.transp[el.dataset.tr]=el.value.trim()}
   else if(el.hasAttribute('data-fw')){const w=+el.value;c.folgas=el.checked?[...new Set([...c.folgas,w])]:c.folgas.filter(x=>x!==w)}
   else if(el.hasAttribute('data-ft'))c.turnos=el.checked?[...c.turnos,el.value]:c.turnos.filter(x=>x!==el.value);
   else if(el.hasAttribute('data-fp'))c.postos=el.checked?[...c.postos,el.value]:c.postos.filter(x=>x!==el.value);
@@ -861,7 +1038,7 @@ $('v-eq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* configuração */
 function emTodos(fn){for(const k in S.meses)for(const c in S.meses[k])for(const d in S.meses[k][c]){S.meses[k][c][d]=fn(S.meses[k][c][d]);if(!S.meses[k][c][d].length)delete S.meses[k][c][d]}}
 function tirarAlvo(c,a){for(const k of c.conds)k.alvos=k.alvos.filter(x=>x!==a);c.conds=c.conds.filter(k=>k.alvos.length||k.tipo==='sep')}
-function renomearCod(old,nv){emTodos(a=>a.map(x=>x[0]===old?[nv,x[1]]:x));if(S.regras.cont===old)S.regras.cont=nv;for(const t of S.tipologias)t.turnos=(t.turnos||[]).map(x=>x===old?nv:x);for(const c of S.colabs){c.turnos=c.turnos.map(x=>x===old?nv:x);for(const k of c.conds)k.alvos=k.alvos.map(a=>a==='t:'+old?'t:'+nv:a)}}
+function renomearCod(old,nv){emTodos(a=>a.map(x=>x[0]===old?[nv,x[1]]:x));if(S.regras.cont===old)S.regras.cont=nv;for(const n of S.necessidades)n.turnos=n.turnos.map(x=>x===old?nv:x);for(const t of S.tipologias)t.turnos=(t.turnos||[]).map(x=>x===old?nv:x);for(const c of S.colabs){c.turnos=c.turnos.map(x=>x===old?nv:x);for(const k of c.conds)k.alvos=k.alvos.map(a=>a==='t:'+old?'t:'+nv:a)}}
 function renomearPosto(old,nv){emTodos(a=>a.map(x=>x[1]===old?[x[0],nv]:x));for(const n of S.necessidades)if(n.posto===old)n.posto=nv;for(const c of S.colabs){c.postos=c.postos.map(x=>x===old?nv:x).filter(Boolean);if(!nv)tirarAlvo(c,'p:'+old);for(const k of c.conds){k.alvos=k.alvos.map(a=>a==='p:'+old?'p:'+nv:a);if(k.posto===old)k.posto=nv}}}
 const codUsado=(v,self)=>[...S.turnos,...S.ausencias].some(x=>x!==self&&x.cod===v);
 const hora=v=>/^([01]?\d|2[0-4]):[0-5]\d$/.test(v);
@@ -875,7 +1052,12 @@ $('v-cfg').addEventListener('change',e=>{
  }else if(ds.au!=null){const a=S.ausencias[+ds.au];
   if(f==='cod'){if(!v||codUsado(v,a)){toast('Código vazio ou já usado');renderCfg();return}change(()=>{renomearCod(a.cod,v);a.cod=v})}else change(()=>a[f]=v);
  }else if(ds.p!=null){const p=S.postos[+ds.p];if(f==='nome'){if(!v||S.postos.some(x=>x!==p&&x.nome===v)){toast('Nome vazio ou repetido');renderCfg();return}change(()=>{renomearPosto(p.nome,v);if(ui.posto===p.nome)ui.posto=v;p.nome=v})}else change(()=>p[f]=v)}
- else if(ds.n!=null)change(()=>S.necessidades[+ds.n][f]=f==='min'?Math.max(0,+v||0):v,true);
+ else if(ds.n!=null){const nd=S.necessidades[+ds.n];
+  change(()=>{
+   if(f==='dias'){const w=el.value==='fer'?'fer':+el.value;nd.dias=ORDD.filter(x=>x===w?el.checked:nd.dias.includes(x))}
+   else if(f==='turnos')nd.turnos=S.turnos.map(t=>t.cod).filter(x=>x===el.value?el.checked:nd.turnos.includes(x));
+   else{nd[f]=f==='min'?Math.max(0,+v||0):v;if(f==='per'){const T=tmap();nd.turnos=nd.turnos.filter(x=>T[x]&&cobre(T[x],v))}}},true);
+  if(f!=='min'){renderNec();$('cn').querySelector(`[data-n="${ds.n}"][data-f="${f}"]`+(f==='dias'||f==='turnos'?`[value="${CSS.escape(el.value)}"]`:''))?.focus({preventScroll:true})}}
  else if(ds.tp!=null){const t=S.tipologias[+ds.tp];change(()=>t[f]=f==='horasSem'?Math.max(0,+v||0):v)}
  else if(ds.tpt!=null){const t=S.tipologias[+ds.tpt];change(()=>t.turnos=el.checked?[...(t.turnos||[]),el.value]:t.turnos.filter(x=>x!==el.value),true)}
  else if(el.id.startsWith('r-')){const k=el.id.slice(2);change(()=>S.regras[k]=k==='cont'?v:Math.max(0,+v||0),true)}
@@ -887,9 +1069,10 @@ $('v-cfg').addEventListener('click',async e=>{
  else if(ds.tc!=null)change(()=>S.turnos[+ds.tc].cor='');
  else if(ds.td!=null||ds.ad!=null){const lst=ds.td!=null?S.turnos:S.ausencias,i=+(ds.td??ds.ad),t=lst[i],n=usos(x=>x[0]===t.cod);
   if(n&&!await confirmar('Eliminar '+t.cod,`Está marcado ${n} vez(es). Essas marcações também serão removidas.`))return;
-  change(()=>{lst.splice(i,1);emTodos(a=>a.filter(x=>x[0]!==t.cod));for(const tp of S.tipologias)tp.turnos=(tp.turnos||[]).filter(x=>x!==t.cod);for(const c of S.colabs){c.turnos=c.turnos.filter(x=>x!==t.cod);tirarAlvo(c,'t:'+t.cod)}})}
- else if(ds.pd!=null){const p=S.postos[+ds.pd];change(()=>{S.postos.splice(+ds.pd,1);S.necessidades=S.necessidades.filter(n=>n.posto!==p.nome);renomearPosto(p.nome,'')})}
- else if(ds.nd!=null)change(()=>S.necessidades.splice(+ds.nd,1));
+  change(()=>{lst.splice(i,1);for(const n of S.necessidades)n.turnos=n.turnos.filter(x=>x!==t.cod);emTodos(a=>a.filter(x=>x[0]!==t.cod));for(const tp of S.tipologias)tp.turnos=(tp.turnos||[]).filter(x=>x!==t.cod);for(const c of S.colabs){c.turnos=c.turnos.filter(x=>x!==t.cod);tirarAlvo(c,'t:'+t.cod)}})}
+ else if(ds.pd!=null){const p=S.postos[+ds.pd];change(()=>{S.postos.splice(+ds.pd,1);necAb.clear();S.necessidades=S.necessidades.filter(n=>n.posto!==p.nome);renomearPosto(p.nome,'')})}
+ else if(ds.nd!=null){necAb.clear();change(()=>S.necessidades.splice(+ds.nd,1))}
+ else if(ds.npre!=null){change(()=>{S.necessidades[+ds.npre].dias=[...DIAS[ds.k][1]]},true);renderNec()}
  else if(ds.tpd!=null){const t=S.tipologias[+ds.tpd];if(S.tipologias.length<2){toast('Tem de existir pelo menos uma tipologia');return}
   const n=S.colabs.filter(c=>c.tip===t.id).length,alt=S.tipologias.find(x=>x!==t);
   if(n&&!await confirmar('Eliminar tipologia',`${n} colaborador(es) usam “${t.nome}” e passam para “${alt.nome}”.`))return;
@@ -897,7 +1080,7 @@ $('v-cfg').addEventListener('click',async e=>{
  else if(b.id==='addt'){let i=1;while(codUsado('X'+i))i++;change(()=>S.turnos.push({cod:'X'+i,ini:'08:00',fim:'16:00',cor:''}))}
  else if(b.id==='adda'){let i=1;while(codUsado('A'+i))i++;change(()=>S.ausencias.push({cod:'A'+i,nome:'Nova ausência',desconta:true,cor:''}))}
  else if(b.id==='addp')change(()=>S.postos.push({nome:'Novo posto '+(S.postos.length+1),sigla:'P',resp:false}));
- else if(b.id==='addn')change(()=>S.necessidades.push({posto:'',per:'M',dias:'todos',min:1}));
+ else if(b.id==='addn'){necAb.add(S.necessidades.length);change(()=>S.necessidades.push({posto:'',per:'M',dias:[...ORDD],turnos:[],min:1}))}
  else if(b.id==='addtip')change(()=>{const id='tp'+Date.now().toString(36);tipAb.add(id);S.tipologias.push({id,nome:'Nova tipologia',horasSem:35,turnos:[],noites:true,fds:true})});
 });
 
@@ -912,11 +1095,12 @@ function abrirGerar(){
  opt('g-N1',f1,T[g.N1]?g.N1:maisUsado(f1));opt('g-N2',f2,T[g.N2]?g.N2:(T[S.regras.cont]&&f2(T[S.regras.cont])?S.regras.cont:maisUsado(f2)));
  const ex=g.excl||[];
  $('g-cols').innerHTML=S.colabs.map(c=>`<label><input type="checkbox" value="${esc(c.id)}" ${ex.includes(c.id)?'':'checked'}>${esc(c.num)} ${esc(c.nome)}</label>`).join('');
+ $('g-anon').textContent=ym()[0];
  $('gform').hidden=false;$('gres').hidden=true;$('ggo').hidden=false;$('gclose').textContent='Cancelar';
  $('dlgG').showModal();
 }
 function gerar(o){
- const T=tmap(),A=amap(),R=S.regras,n=ndias(),info=diaInfo(),inc=new Set(o.cols),res={add:0,falta:[],extra:{}};
+ const T=tmap(),A=amap(),R=S.regras,n=ndias(),info=diaInfo(),inc=new Set(o.cols),res={add:0,falta:[],extra:{},comp:{}},dv=o.ano?desviosAno(T):{},lim=(v,m)=>Math.max(-m,Math.min(m,v||0));
  const desc=R.descanso*60,bmax=R.bloco*60;
  if(!o.manter)for(const c of S.colabs)if(inc.has(c.id))for(let d=1;d<=n;d++)setCel(c.id,d,cel(c.id,d).filter(([x])=>A[x]));
  // noites começadas no último dia do mês anterior: continuar no dia 1
@@ -925,9 +1109,10 @@ function gerar(o){
  const st={};
  for(const c of S.colabs){const bl=blocos(c.id);let mins=0,noites=0,fds=0;for(const x of bl)if(x.a>=0)mins+=x.b-x.a;
   for(let d=1;d<=n;d++){const ts=cel(c.id,d).filter(([x])=>T[x]);if(ts.some(([x])=>isCont(T[x])))noites++;if(info[d].fds&&ts.some(([x])=>!isCont(T[x])))fds++}
-  st[c.id]={iv:bl.map(x=>({a:x.a,b:x.b})),mins,noites,fds,alvo:alvo(c,info),rc:regrasC(c),c}}
- const contDia=(cid,d)=>cel(cid,d).some(([x])=>T[x]&&isCont(T[x])&&!(T[x].fim==='24:00'));
- const realDia=(cid,d,extra)=>extra.has(d)||cel(cid,d).some(([x])=>T[x]&&!(isCont(T[x])&&cel(cid,d-1).some(([z])=>T[z]?.fim==='24:00')));
+  st[c.id]={iv:bl.map(x=>({a:x.a,b:x.b})),mins,noites,fds,alvo:Math.max(0,alvo(c,info)-lim(dv[c.id]?.h,960)),np:lim(dv[c.id]?.n,4),fp:lim(dv[c.id]?.f,4),rc:regrasC(c),c};
+  if(inc.has(c.id)&&Math.abs(dv[c.id]?.h||0)>=60)res.comp[c.id]=-lim(dv[c.id].h,960)}
+ const contDia=(cid,d)=>celAt(cid,d).some(([x])=>T[x]&&isCont(T[x])&&!(T[x].fim==='24:00'));
+ const realDia=(cid,d,extra)=>extra.has(d)||trabDia(cid,d,T);
  function ok(c,pl,posto){
   const s=st[c.id],rc=s.rc,news=new Set();
   if(posto&&rc.postos.length&&!rc.postos.includes(posto))return false;
@@ -937,7 +1122,7 @@ function gerar(o){
    if(isNoite(t)){if(!rc.noites)return false;night=true}
    if(cel(c.id,d).length)return false;
    const cont=isCont(t)&&pl.some(([dd,cc])=>dd===d-1&&T[cc].fim==='24:00');
-   if(!cont){if(!rc.fds&&info[d].fds)return false;if(rc.folgas.includes(info[d].w))return false;if(o.folga&&d>1&&contDia(c.id,d-1))return false;news.add(d)}
+   if(!cont){if(!rc.fds&&info[d].fds)return false;if(rc.folgas.includes(info[d].w))return false;if(o.folga&&contDia(c.id,d-1))return false;news.add(d)}
    if(isCont(t)&&o.folga&&d<n&&realDia(c.id,d+1,new Set()))return false;
   }
   if(night&&rc.maxN!=null&&s.noites+1>rc.maxN)return false;
@@ -952,7 +1137,7 @@ function gerar(o){
   const ni=pl.map(([d,cod])=>{const[a,b]=span(T[cod]);return{a:(d-1)*1440+a,b:(d-1)*1440+b}}).sort((x,y)=>x.a-y.a);
   if(ni[ni.length-1].b-ni[0].a>bmax)return false;
   for(const x of ni)for(const y of s.iv){if(x.a<y.b&&y.a<x.b)return false;const g=y.b<=x.a?x.a-y.b:y.a-x.b;if(g<desc)return false}
-  for(const d of news){let r=1;for(let e=d-1;e>=1&&realDia(c.id,e,news);e--)r++;for(let e=d+1;e<=n&&realDia(c.id,e,news);e++)r++;if(r>R.dias)return false}
+  for(const d of news){let r=1;for(let e=d-1;r<=R.dias&&realDia(c.id,e,news);e--)r++;for(let e=d+1;r<=R.dias&&realDia(c.id,e,news);e++)r++;if(r>R.dias)return false}
   return true;
  }
  function aplicarPl(c,pl,posto){
@@ -964,50 +1149,64 @@ function gerar(o){
  }
  // preferências: >0 prefere, <0 evitar
  const gosto=(c,pl)=>{let g=0;for(const k of c.conds)if(k.tipo==='pref'||k.tipo==='evitar'){const[d,cod]=pl[0];if(condAtiva(k,d)&&condCasa(k,T[cod],''))g+=k.tipo==='pref'?1:-1}return g};
- function planos(c,k,d){
+ // tn: turnos exigidos pela necessidade; 'U' = noite que começa no último dia do mês
+ function planos(c,k,d,tn){
+  if(k==='U'){const z=celAt(c.id,d+1);return z.length&&!z.some(([x])=>T[x]&&isCont(T[x]))?[]:[[[d,o.N1]]]}
+  const so=tn?.length?tn.filter(x=>T[x]&&cobre(T[x],k)):null;
   const rc=st[c.id].rc,ord=(pref,f)=>[pref,...S.turnos.filter(f).map(t=>t.cod).filter(x=>x!==pref)].filter(x=>T[x]&&(!rc.turnos.length||rc.turnos.includes(x)));
-  if(k==='N'){if(!T[o.N2])return[];if(!(d>1&&T[o.N1]))return[[[d,o.N2]]];
-   const so=S.turnos.filter(t=>t.cod!==o.N1&&cat(t)==='N'&&t.fim==='24:00'&&c.conds.some(q=>q.tipo==='so'&&q.alvos.includes('t:'+t.cod))).map(t=>t.cod);
-   return[o.N1,...so].map(x=>[[d-1,x],[d,o.N2]])}
-  return ord(o[k],t=>cobre(t,k)).map(x=>[[d,x]]).sort((a,b)=>gosto(c,b)-gosto(c,a));
+  if(k==='N'){const fim=(so||[o.N2]).filter(x=>T[x]);if(!(d>1&&T[o.N1]))return fim.map(z=>[[d,z]]);
+   const ini=S.turnos.filter(t=>t.cod!==o.N1&&cat(t)==='N'&&t.fim==='24:00'&&c.conds.some(q=>q.tipo==='so'&&q.alvos.includes('t:'+t.cod))).map(t=>t.cod);
+   return[o.N1,...ini].flatMap(x=>fim.map(z=>[[d-1,x],[d,z]]))}
+  return(so?so.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]):ord(o[k],t=>cobre(t,k))).map(x=>[[d,x]]).sort((a,b)=>gosto(c,b)-gosto(c,a));
  }
- function escolher(k,d,posto){
+ function escolher(k,d,posto,tn){
   for(const pass of[1,2]){if(pass===2&&!o.extra)break;let best=null;
    for(const c of S.colabs){if(!inc.has(c.id))continue;const s=st[c.id];
-    for(const pl of planos(c,k,d)){const du=pl.reduce((m,[,cod])=>m+dur(T[cod]),0),rem=s.alvo-s.mins;
+    for(const pl of planos(c,k,d,tn)){const du=pl.reduce((m,[,cod])=>m+dur(T[cod]),0),rem=s.alvo-s.mins;
      if(pass===1&&rem<du*.5)continue;if(!ok(c,pl,posto))continue;
      const fd=pl.some(([dd,cod])=>info[dd].fds&&!isCont(T[cod]));
-     const sc=rem-(k==='N'?s.noites*300:0)-(fd?s.fds*300:0)+gosto(c,pl)*900+Math.random()*90;
+     const sc=rem-(k==='N'||k==='U'?(s.noites+s.np)*300:0)-(fd?(s.fds+s.fp)*300:0)+gosto(c,pl)*900+Math.random()*90;
      if(!best||sc>best.sc)best={c,pl,sc};break}}
    if(best){aplicarPl(best.c,best.pl,posto);if(pass===2)res.extra[best.c.id]=1;return true}}
   return false;
  }
  function presentes(k,d){const o_=[];for(const c of S.colabs)for(const dd of k==='N'?[d]:[d])cel(c.id,dd).forEach((e,i)=>{const t=T[e[0]];if(t&&cobre(t,k))o_.push({c,d:dd,i,e})});return o_}
- const nec=(k,d)=>S.necessidades.filter(x=>x.per===k&&!(x.dias==='uteis'&&info[d].fds)&&!(x.dias==='fds'&&!info[d].fds));
+ const nec=(k,d)=>S.necessidades.filter(x=>x.per===k&&necAtiva(x,info[d]));
  const usoPosto=(cid,p)=>{let m=0;for(let d=1;d<=n;d++)m+=cel(cid,d).filter(e=>e[1]===p).length;return m};
- function cobrir(k,d){
+ // soTurno: só as necessidades com turno próprio (as mais difíceis de preencher)
+ function cobrir(k,d,soTurno){
   const ns=nec(k,d);
-  for(const nd of ns.filter(x=>x.posto)){
+  for(const nd of ns.filter(x=>soTurno?x.turnos.length:x.posto||x.turnos.length)){
    let guard=0;
-   while(presentes(k,d).filter(x=>x.e[1]===nd.posto).length<nd.min&&guard++<20){
-    const cand=presentes(k,d).filter(x=>!x.e[1]&&inc.has(x.c.id)&&!x.c.conds.some(q=>condProibe(q,x.d,T[x.e[0]],nd.posto,ehCont(x.c.id,x.d,T[x.e[0]],T))||q.tipo==='max'&&q.alvos.includes('p:'+nd.posto)&&!condCasa(q,T[x.e[0]],'')&&q.n!==''&&condAtiva(q,x.d)&&condConta(q,x.c.id,x.d,T,new Map([[x.d,1]]))>+q.n)&&(!st[x.c.id].rc.postos.length||st[x.c.id].rc.postos.includes(nd.posto))).sort((a,b)=>usoPosto(a.c.id,nd.posto)-usoPosto(b.c.id,nd.posto));
+   while(presentes(k,d).filter(x=>necServe(nd,x.e[0],x.e[1])).length<nd.min&&guard++<20){
+    const cand=!nd.posto?[]:presentes(k,d).filter(x=>!x.e[1]&&(!nd.turnos.length||nd.turnos.includes(x.e[0]))&&inc.has(x.c.id)&&!x.c.conds.some(q=>condProibe(q,x.d,T[x.e[0]],nd.posto,ehCont(x.c.id,x.d,T[x.e[0]],T))||q.tipo==='max'&&q.alvos.includes('p:'+nd.posto)&&!condCasa(q,T[x.e[0]],'')&&q.n!==''&&condAtiva(q,x.d)&&condConta(q,x.c.id,x.d,T,new Map([[x.d,1]]))>+q.n)&&(!st[x.c.id].rc.postos.length||st[x.c.id].rc.postos.includes(nd.posto))).sort((a,b)=>usoPosto(a.c.id,nd.posto)-usoPosto(b.c.id,nd.posto));
     if(cand.length){const x=cand[0],a=cel(x.c.id,x.d).map(e=>e.slice());a[x.i][1]=nd.posto;setCel(x.c.id,x.d,a);
      if(k==='N'&&x.d>1){const p=cel(x.c.id,x.d-1).map(e=>e.slice()),j=p.findIndex(e=>T[e[0]]?.fim==='24:00'&&!e[1]);if(j>=0){p[j][1]=nd.posto;setCel(x.c.id,x.d-1,p)}}continue}
-    if(!escolher(k,d,nd.posto)){res.falta.push(`dia ${d}, ${PER[k]}: ${nd.posto}`);break}
+    if(!escolher(k,d,nd.posto,nd.turnos)){if(!soTurno)res.falta.push(`dia ${d}, ${PER[k]}: ${nd.posto||'enfermeiro'}${nd.turnos.length?' com '+listaOu(nd.turnos):''}`);break}
    }
   }
-  const tot=Math.max(0,...ns.filter(x=>!x.posto).map(x=>x.min));
+  if(soTurno)return;
+  const tot=Math.max(0,...ns.filter(x=>!x.posto&&!x.turnos.length).map(x=>x.min));
   let guard=0;while(presentes(k,d).length<tot&&guard++<40)if(!escolher(k,d,'')){res.falta.push(`dia ${d}, ${PER[k]}: ${presentes(k,d).length} de ${tot}`);break}
  }
  for(const c of S.colabs)if(inc.has(c.id))for(const k of c.conds)if(k.tipo==='fixo')for(let d=1;d<=n;d++){
   if(!condAtiva(k,d)||condDia(k,c.id,d,T)||cel(c.id,d).some(([x])=>A[x]))continue;
   // vários turnos: primeiro o período com falta de pessoas, depois o que a pessoa fez menos vezes
-  const falta=q=>Math.max(0,Math.max(0,...nec(q,d).filter(x=>!x.posto).map(x=>x.min))-presentes(q,d).length)>0?1:0;
+  const falta=q=>Math.max(0,Math.max(0,...nec(q,d).filter(x=>!x.posto&&!x.turnos.length).map(x=>x.min))-presentes(q,d).length)>0?1:0;
   const vezes=cod=>{let q=0;for(let e=1;e<=n;e++)if(cel(c.id,e).some(([x])=>x===cod))q++;return q};
   const op=k.alvos.map(a=>T[a.slice(2)]).filter(Boolean).map(t=>({t,p:falta(cat(t))*100-vezes(t.cod)+Math.random()*.5})).sort((a,b)=>b.p-a.p);
   const feito=op.some(({t})=>{const pl=[[d,t.cod]];if(t.fim==='24:00'&&d<n&&T[o.N2])pl.push([d+1,o.N2]);if(!ok(c,pl,k.posto))return false;aplicarPl(c,pl,k.posto);return true});
   if(!feito&&op.length)res.falta.push(`dia ${d}: turno fixo ${alvosTxt(k,'ou')} de ${nomeC(c)}`)}
+ for(let d=1;d<=n;d++)for(const k of['M','T'])cobrir(k,d,true);
  for(let d=1;d<=n;d++)cobrir('N',d);
+ // última noite: começa no último dia e continua no mês seguinte
+ if(T[o.N1]&&T[o.N2]){
+  const prox=diaInfo(addMes(ui.mes,1))[1],nn=S.necessidades.filter(x=>x.per==='N'&&necAtiva(x,prox));
+  const ini=()=>S.colabs.flatMap(c=>cel(c.id,n).filter(([x])=>T[x]?.fim==='24:00'));
+  const por=(p,min_)=>{let g=0;while(ini().filter(e=>!p||e[1]===p).length<min_&&g++<20)if(!escolher('U',n,p)){res.falta.push(`noite de ${n} para 1: ${p||'enfermeiro'}`);break}};
+  for(const x of nn)if(x.posto)por(x.posto,x.min);
+  por('',Math.max(0,...nn.filter(x=>!x.posto).map(x=>x.min)));
+ }
  for(let d=1;d<=n;d++){cobrir('M',d);cobrir('T',d)}
  if(o.comp){
   let prog=true,guard=0;
@@ -1018,12 +1217,22 @@ function gerar(o){
      const pl=planos(c,k,d).find(p=>ok(c,p,''));if(!pl)continue;
      const du=pl.reduce((m,[,cod])=>m+dur(T[cod]),0);if(s.alvo-s.mins<du*.75)continue;
      const fd=pl.some(([dd,cod])=>info[dd].fds&&!isCont(T[cod]));
-     const sc=presentes(k,d).length+(k==='N'?1.5+s.noites*.5:0)+(fd?s.fds*.5:0)-gosto(c,pl)*4+Math.random()*.4;
+     const sc=presentes(k,d).length+(k==='N'?1.5+s.noites*.5+s.np*1.5:0)+(fd?s.fds*.5+s.fp:0)-gosto(c,pl)*4+Math.random()*.4;
      if(!best||sc<best.sc)best={pl,sc}}
     if(best){aplicarPl(c,best.pl,'');prog=true}}
   }
  }
  return res;
+}
+// a distribuição tem uma parte ao acaso: se ficar algo por cobrir, tenta outra vez (até ~2,5 s) e fica com a melhor
+function melhorProposta(o){
+ const antes=JSON.stringify(S.meses[ui.mes]||{}),t0=Date.now();let best=null;
+ for(let i=0;i<8;i++){
+  if(i)S.meses[ui.mes]=JSON.parse(antes);
+  const res=gerar(o);if(!best||res.falta.length<best.res.falta.length)best={res,mes:S.meses[ui.mes]};
+  if(!best.res.falta.length||Date.now()-t0>2500)break;
+ }
+ S.meses[ui.mes]=best.mes;return best.res;
 }
 $('btngen').onclick=abrirGerar;
 $('toal').onclick=()=>$('altitle').scrollIntoView({block:'center'});
@@ -1031,13 +1240,14 @@ $('g-all').onclick=()=>$('g-cols').querySelectorAll('input').forEach(i=>i.checke
 $('g-none').onclick=()=>$('g-cols').querySelectorAll('input').forEach(i=>i.checked=false);
 $('gclose').onclick=()=>$('dlgG').close();
 $('ggo').onclick=()=>{
- const o={M:$('g-M').value,T:$('g-T').value,N1:$('g-N1').value,N2:$('g-N2').value,manter:$('g-manter').checked,folga:$('g-folga').checked,extra:$('g-extra').checked,comp:$('g-comp').checked,cols:[...$('g-cols').querySelectorAll('input:checked')].map(i=>i.value)};
+ const o={M:$('g-M').value,T:$('g-T').value,N1:$('g-N1').value,N2:$('g-N2').value,manter:$('g-manter').checked,folga:$('g-folga').checked,extra:$('g-extra').checked,comp:$('g-comp').checked,ano:$('g-ano').checked,cols:[...$('g-cols').querySelectorAll('input:checked')].map(i=>i.value)};
  if(!o.cols.length){toast('Escolha pelo menos um colaborador');return}
  ui.gen={M:o.M,T:o.T,N1:o.N1,N2:o.N2,excl:S.colabs.map(c=>c.id).filter(id=>!o.cols.includes(id))};saveUI();
- let r;change(()=>{r=gerar(o)});
+ let r;change(()=>{r=melhorProposta(o)});
  const ex=Object.keys(r.extra).map(id=>nomeC(S.colabs.find(c=>c.id===id)));
  $('gres').innerHTML=`<p><b>${r.add} turnos marcados.</b> Reveja o mapa e os alertas; pode ajustar à mão ou carregar em “Desfazer”.</p>`+
   (r.falta.length?`<p><b>Ficou por cobrir (${r.falta.length}):</b> ${esc(r.falta.slice(0,30).join('; '))}${r.falta.length>30?'…':''}</p><p class="hint">Não havia ninguém disponível que cumprisse as condições. Reveja as fichas, as ausências ou os mínimos, ou cubra à mão.</p>`:'<p>Todas as necessidades do serviço ficaram cobertas.</p>')+
+  (Object.keys(r.comp).length?`<p><b>Horas ajustadas este mês para compensar o ano:</b> ${esc(Object.entries(r.comp).map(([id,h])=>nomeC(S.colabs.find(c=>c.id===id))+' '+sinal(h)).join(', '))}</p>`:'')+
   (ex.length?`<p><b>Com horas acima das devidas:</b> ${esc(ex.join(', '))}</p>`:'');
  $('gform').hidden=true;$('gres').hidden=false;$('ggo').hidden=true;$('gclose').textContent='Fechar';
 };
@@ -1047,9 +1257,9 @@ $('mbtn').onclick=e=>{e.stopPropagation();const m=$('mmenu'),p=m.querySelector('
  if(m.classList.toggle('open')&&p.getBoundingClientRect().left<8){p.style.right='auto';p.style.left=Math.min(0,innerWidth-8-p.offsetWidth-m.getBoundingClientRect().left)+'px'}};
 addEventListener('click',e=>{if(!e.target.closest('#mmenu'))$('mmenu').classList.remove('open')});
 let exp=null;
-function mostrarExport(titulo,dica,texto,nome,tipo){exp={texto,nome,tipo};$('d2title').textContent=titulo;$('d2hint').textContent=dica;$('d2text').value=texto;$('dlg2').showModal()}
+function mostrarExport(titulo,dica,texto,nome,tipo,rev){exp={texto,nome,tipo,rev};$('d2title').textContent=titulo;$('d2hint').textContent=dica;$('d2text').value=texto;$('dlg2').showModal()}
 $('d2copy').onclick=async()=>{try{await navigator.clipboard.writeText(exp.texto);toast('Copiado')}catch(e){$('d2text').select();toast('Selecione e copie (Ctrl+C)')}};
-$('d2dl').onclick=async()=>{toast(await ficheiro(exp.nome,exp.texto,exp.tipo)?'Ficheiro descarregado':'Não foi possível descarregar; use Copiar')};
+$('d2dl').onclick=async()=>{const ok=await ficheiro(exp.nome,exp.texto,exp.tipo);if(ok&&exp.rev!=null){marcarCop({rev:exp.rev,ts:Date.now()});avisoCopia()}toast(ok?'Ficheiro descarregado':'Não foi possível descarregar; use Copiar')};
 $('d2close').onclick=()=>$('dlg2').close();
 function csv(){
  const T=tmap(),A=amap(),n=ndias(),q=s=>{s=String(s??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -1060,7 +1270,8 @@ function csv(){
 $('mmenu').addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;$('mmenu').classList.remove('open');const a=b.dataset.a;if(a==='inst')return instalarWeb();
  if(a==='csv')mostrarExport('Exportar mês (CSV)','Separador ponto e vírgula, abre no Excel ou LibreOffice.',csv(),`horario-${ui.mes}.csv`,'text/csv');
- else if(a==='json')mostrarExport('Cópia de segurança','Contém equipa, fichas, tipologias, turnos, ausências, postos, necessidades, regras e todos os meses.',JSON.stringify(S,null,1),`horarios-enfermagem-${ui.mes}.json`,'application/json');
+ else if(a==='json')mostrarExport('Cópia de segurança','Contém equipa, fichas, tipologias, turnos, ausências, postos, necessidades, regras e todos os meses.',JSON.stringify(S,null,1),nomeCopia(),'application/json',S.rev);
+ else if(a==='cop'){dlgCopia();$('dlgB').showModal()}
  else if(a==='imp')$('file').click();
  else if(a==='print'){if(desk?.window?.print)desk.window.print().catch(()=>toast('Não foi possível imprimir agora; tente de novo.'));else{try{window.print()}catch(err){}setTimeout(()=>toast('Se a janela de impressão não abrir, abra a aplicação num separador próprio ou instale-a no computador.'),600)}}
  else if(a==='clear'){if(await confirmar('Limpar mês','Remover todos os turnos e ausências de '+$('mlabel').textContent+'?'))change(()=>{S.meses[ui.mes]={}})}
@@ -1070,12 +1281,12 @@ $('mmenu').addEventListener('click',async e=>{
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.turnos)||!Array.isArray(d.colabs)||typeof d.meses!=='object')throw 0;
-  if(await confirmar('Importar cópia de segurança','Substituir todos os dados atuais pelos do ficheiro “'+f.name+'”?'))change(()=>{S=migrar(d)})}
+  if(await confirmar('Importar cópia de segurança','Substituir todos os dados atuais pelos do ficheiro “'+f.name+'”?')){change(()=>{S=migrar(d)});marcarCop({rev:S.rev,ts:Date.now()});avisoCopia()}}
  catch(err){toast('Ficheiro inválido')}
 };
 addEventListener('beforeunload',e=>{if(dirty&&art)e.preventDefault()});
 
-render();
+render();iniciarCopia();
 /* ---------- instalar no computador ---------- */
 let desk=null;
 function icone(){
